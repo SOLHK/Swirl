@@ -106,7 +106,7 @@ pub(super) async fn resolve_with_transport(
     let mut error = "DnsNoServers";
     for server in servers {
         match timeout(
-            Duration::from_millis(1400),
+            Duration::from_millis(2800),
             lookup_with_transport(server, host, query_family, transport),
         )
         .await

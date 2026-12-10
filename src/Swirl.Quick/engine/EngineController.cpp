@@ -1017,11 +1017,12 @@ void EngineController::setSystemProxy(bool enabled) {
         if(generation!=m_proxyCheckGeneration){socket->deleteLater();return;}
         socket->disconnect(this);socket->abort();timer->start(12000);
         const quint64 tag=(quint64(1)<<63)|generation;
+        auto retriedAlternate=std::make_shared<bool>(false);
         connect(m_engine.get(),&ProxyEngine::probeRequestRejected,socket,[this,generation,tag](quint64 rejected,const QString &code){
             if(generation==m_proxyCheckGeneration&&rejected==tag)
                 failSystemProxyRequest(QStringLiteral("出口验证未能启动，未修改 Windows 系统代理：")+code);
         });
-        connect(m_engine.get(),&ProxyEngine::statusChanged,socket,[this,socket,timer,s,generation,tag]{
+        connect(m_engine.get(),&ProxyEngine::statusChanged,socket,[this,socket,timer,s,generation,tag,retriedAlternate]{
         if(generation!=m_proxyCheckGeneration)return;
         const auto now=m_engine->status();
         if(!m_proxyRequested)return;
@@ -1031,6 +1032,15 @@ void EngineController::setSystemProxy(bool enabled) {
             failSystemProxyRequest(error.isEmpty()?QStringLiteral("内核会话已变化，未使用旧端口检查结果接管系统代理。"):error);return;
         }
         if(now.probeRequestTag!=tag||now.nodeBusy||now.requestState==ProxyEngine::RequestState::InProgress||now.requestState==ProxyEngine::RequestState::NotTested)return;
+        if(now.requestState!=ProxyEngine::RequestState::Succeeded
+           &&!*retriedAlternate
+           &&now.probeFailureCode==QStringLiteral("UrlTestStatus")
+           &&m_proxyProbeUrl==QUrl(QStringLiteral("https://cp.cloudflare.com/generate_204"))){
+            *retriedAlternate=true;
+            timer->start(8000);
+            m_engine->probeNodeTagged(QUrl(QStringLiteral("https://www.gstatic.com/generate_204")),tag);
+            return;
+        }
         timer->stop();m_proxyCheckSocket=nullptr;socket->disconnect();socket->deleteLater();
         if(now.requestState!=ProxyEngine::RequestState::Succeeded){
             failSystemProxyRequest(QStringLiteral("真实 HTTPS 出口验证失败，未修改 Windows 系统代理：")+now.nodeMessage);return;

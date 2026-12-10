@@ -9,6 +9,7 @@ Item {
     property var composition: backdrop
     property Item glassSurface: null
     property bool glassSampled: false
+    property bool wingsEnabled: false
     property real ribbonProgress: 0
     property real ribbonStrength: 1
     readonly property Item mainWingItem: visual
@@ -31,7 +32,7 @@ Item {
         const origin = glassSurface.mapToItem(canvas, 0, 0)
         return Qt.rect(origin.x, origin.y, glassSurface.width, glassSurface.height)
     }
-    readonly property bool presenting: visible && !Theme.increaseContrast
+    readonly property bool presenting: wingsEnabled && visible && !Theme.increaseContrast
         && (!targetWindow || (targetWindow.visible && targetWindow.visibility !== Window.Minimized))
     readonly property bool entering: entrance.running
     property bool entranceConsumed: false

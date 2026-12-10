@@ -36,6 +36,32 @@ Rectangle {
     }
     readonly property Item ownedInteractionMotion: SwirlInteractionMotion {id:feedback;parent:surface;hovered:surface.hovered;pressed:surface.pressed;focused:surface.focused;controlEnabled:surface.controlEnabled}
     Rectangle {
+        objectName: "liquidGlassRim"
+        anchors.fill: parent
+        radius: surface.radius
+        color: "transparent"
+        visible: !surface.transientFill && !surface.field && !Theme.increaseContrast
+        border.width: 1 / Screen.devicePixelRatio
+        border.color: surface.primary
+            ? Theme.withAlpha("#FFFFFF", (Theme.dark ? 0.20 : 0.28) + 0.14 * feedback.hover)
+            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.10 : 0.065) + 0.07 * feedback.hover + 0.05 * Math.min(1, feedback.contact))
+        Accessible.ignored: true
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 1 / Screen.devicePixelRatio
+            height: Math.max(0, parent.height * 0.48)
+            radius: Math.max(0, surface.radius - 1 / Screen.devicePixelRatio)
+            opacity: surface.primary ? (0.16 + 0.10 * feedback.hover) : (Theme.dark ? 0.06 + 0.06 * feedback.hover : 0.42 + 0.22 * feedback.hover)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#78FFFFFF" }
+                GradientStop { position: 1.0; color: "#00FFFFFF" }
+            }
+            Accessible.ignored: true
+        }
+    }
+    Rectangle {
         objectName:"controlFocusFill"
         anchors.fill:parent
         radius:surface.radius

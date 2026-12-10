@@ -58,6 +58,7 @@ struct Job {
     profile: String,
     next: tokio::time::Instant,
     active: bool,
+    initial_pending: bool,
 }
 
 struct ActiveHealthProbe(Arc<AtomicUsize>);
@@ -81,6 +82,8 @@ pub(super) struct PolicyRuntime {
     registry: Arc<Mutex<Registry>>,
     worker: Mutex<Option<JoinHandle<()>>>,
     in_flight: Arc<AtomicUsize>,
+    pending_initial: Arc<AtomicUsize>,
+    health_changed: Arc<Notify>,
     jobs: Mutex<Option<Vec<Job>>>,
     resolver: Arc<Resolver>,
     runtime: Handle,
@@ -125,6 +128,7 @@ impl PolicyRuntime {
                     profile: digest.clone(),
                     next: tokio::time::Instant::now(),
                     active: false,
+                    initial_pending: true,
                 });
             }
         }
@@ -145,6 +149,8 @@ impl PolicyRuntime {
             registry: Arc::new(Mutex::new(Registry::default())),
             worker: Mutex::new(None),
             in_flight: Arc::new(AtomicUsize::new(0)),
+            pending_initial: Arc::new(AtomicUsize::new(0)),
+            health_changed: Arc::new(Notify::new()),
             jobs: Mutex::new(Some(jobs.into_values().collect())),
             resolver,
             runtime,
@@ -178,6 +184,7 @@ impl PolicyRuntime {
                 .health
                 .get(&(job.profile.clone(), job.leaf.id.clone()))
             {
+                job.initial_pending = false;
                 job.next = tokio::time::Instant::now()
                     + Duration::from_millis(job.probe.interval_ms)
                         .saturating_sub(health.checked.elapsed());
@@ -208,6 +215,8 @@ impl PolicyRuntime {
             .take()
             .unwrap_or_default();
         if !jobs.is_empty() {
+            let initial = jobs.iter().filter(|j| j.initial_pending).count();
+            self.pending_initial.store(initial, Ordering::Release);
             *worker = Some(self.runtime.spawn(run(
                 jobs,
                 self.resolver.clone(),
@@ -216,6 +225,8 @@ impl PolicyRuntime {
                 self.resumed.clone(),
                 self.stop.subscribe(),
                 self.in_flight.clone(),
+                self.pending_initial.clone(),
+                self.health_changed.clone(),
             )))
         }
         Ok(())
@@ -227,12 +238,15 @@ impl PolicyRuntime {
     }
     pub fn pause(&self, paused: bool) {
         self.paused.store(paused, Ordering::Release);
+        self.health_changed.notify_waiters();
         if !paused {
             self.resumed.notify_one();
         }
     }
     pub fn stop(&self) {
         let _ = self.stop.send(true);
+        self.pending_initial.store(0, Ordering::Release);
+        self.health_changed.notify_waiters();
         if let Ok(mut worker) = self.worker.lock()
             && let Some(task) = worker.take()
         {
@@ -244,6 +258,8 @@ impl PolicyRuntime {
     }
     pub async fn stop_and_wait(&self) -> Result<()> {
         let _ = self.stop.send(true);
+        self.pending_initial.store(0, Ordering::Release);
+        self.health_changed.notify_waiters();
         let task = self.worker.lock().map_err(|_| "PolicyState")?.take();
         if let Some(mut task) = task
             && timeout(Duration::from_secs(2), &mut task).await.is_err()
@@ -254,6 +270,39 @@ impl PolicyRuntime {
         }
         self.jobs.lock().map_err(|_| "PolicyState")?.take();
         Ok(())
+    }
+    /// Wait for the initial health-probe sweep when an automatic strategy group
+    /// has not yet observed its first healthy leaf on cold start. Once every
+    /// initial job finishes (or the runtime is dormant, paused or stopped),
+    /// return the synchronous fail-closed decision immediately.
+    pub async fn resolve_awaiting_initial(
+        &self,
+        target: &Target,
+        entry: &str,
+        service: &str,
+        limit: Duration,
+    ) -> Result<Resolution> {
+        let deadline = tokio::time::Instant::now() + limit;
+        loop {
+            let notified = self.health_changed.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
+            match self.resolve(target, entry, service) {
+                Ok(resolution) => return Ok(resolution),
+                Err("PolicyUnavailable")
+                    if !self.paused.load(Ordering::Acquire)
+                        && (self.pending_initial.load(Ordering::Acquire) > 0
+                            || self.in_flight.load(Ordering::Acquire) > 0) =>
+                {
+                    if tokio::time::Instant::now() >= deadline
+                        || tokio::time::timeout_at(deadline, notified).await.is_err()
+                    {
+                        return self.resolve(target, entry, service);
+                    }
+                }
+                Err(error) => return Err(error),
+            }
+        }
     }
     pub fn resolve(&self, target: &Target, entry: &str, service: &str) -> Result<Resolution> {
         let mut state = self.registry.lock().map_err(|_| "PolicyState")?;
@@ -519,6 +568,7 @@ impl Drop for PolicyRuntime {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn run(
     mut jobs: Vec<Job>,
     resolver: Arc<Resolver>,
@@ -527,8 +577,11 @@ async fn run(
     resumed: Arc<Notify>,
     mut stopped: watch::Receiver<bool>,
     in_flight: Arc<AtomicUsize>,
+    pending_initial: Arc<AtomicUsize>,
+    health_changed: Arc<Notify>,
 ) {
-    let permits = Arc::new(Semaphore::new(4));
+    const CONCURRENCY: usize = 16;
+    let permits = Arc::new(Semaphore::new(CONCURRENCY));
     let mut active = JoinSet::new();
     loop {
         if paused.load(Ordering::Acquire) {
@@ -579,12 +632,19 @@ async fn run(
             Some(result)=active.join_next(),if !active.is_empty()=>{
                 let Ok((index,result))=result else{continue};let job=&mut jobs[index];job.active=false;job.next=tokio::time::Instant::now()+Duration::from_millis(job.probe.interval_ms);
                 if let Ok(mut state)=registry.lock(){let h=state.health.entry((job.profile.clone(),job.leaf.id.clone())).or_insert_with(||Health{latency:None,checked:Instant::now(),successes:0,failures:0,eligible:false,error:"PolicyNotChecked"});h.checked=Instant::now();match result{Ok(latency)=>{h.successes=h.successes.saturating_add(1);h.failures=0;h.latency=Some(latency);h.error="";if h.successes>=job.probe.success_threshold{h.eligible=true;}},Err(code)=>{h.failures=h.failures.saturating_add(1);h.successes=0;h.error=code;if h.failures>=job.probe.failure_threshold{h.eligible=false;}}}state.epoch=state.epoch.saturating_add(1);}
+                if job.initial_pending {
+                    job.initial_pending = false;
+                    pending_initial.fetch_sub(1, Ordering::AcqRel);
+                }
+                health_changed.notify_waiters();
             },
-            _=sleep_until(next),if active.len()<4&&jobs.iter().any(|j|!j.active)=>{}
+            _=sleep_until(next),if active.len()<CONCURRENCY&&jobs.iter().any(|j|!j.active)=>{}
         }
     }
     active.abort_all();
     while active.join_next().await.is_some() {}
+    pending_initial.store(0, Ordering::Release);
+    health_changed.notify_waiters();
 }
 
 #[cfg(test)]

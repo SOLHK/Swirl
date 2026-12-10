@@ -402,46 +402,10 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     if(!navigate("activity"))return finish();
     const auto activityKnotSettled=[&](bool active){
         auto *weave=item("activityCloudKnotWeave");
-        if(!weave||weave->property("active").toBool()!=active||weave->property("progress").toDouble()!=(active?1:0)
-            ||weave->property("release").toDouble()!=(active?0:1)||weave->property("moving").toBool()||weave->property("freeFlight").toBool())return false;
-        auto *target=weave->property("knotTarget").value<QQuickItem *>();
-        if(!target)return false;
-        // Whole feathers move between flight and resting visual parents. At
-        // either settled endpoint all five must return to this card's target,
-        // including the hidden objects that the visible-only finder omits.
-        QList<QQuickItem *> feathers;
-        std::function<void(QQuickItem *)> collect=[&](QQuickItem *parent){
-            for(auto *child:parent->childItems()){
-                if(child->objectName().startsWith("cloudFeather-"))feathers.append(child);
-                collect(child);
-            }
-        };
-        collect(target);
-        if(feathers.size()!=5)return false;
-        auto *frontLayer=weave->property("frontLayer").value<QQuickItem *>();
-        if(!frontLayer)return false;
-        QList<QQuickItem *> frontFeathers;
-        std::function<void(QQuickItem *)> collectFront=[&](QQuickItem *parent){
-            for(auto *child:parent->childItems()){
-                if(child->objectName().startsWith("cloudFeatherFront-"))frontFeathers.append(child);
-                collectFront(child);
-            }
-        };
-        collectFront(frontLayer);
-        if(frontFeathers.size()!=5)return false;
-        for(const auto &key:QStringList{"warm","return","crown","forward","heart"}){
-            const auto matches=std::count_if(feathers.cbegin(),feathers.cend(),[&](QQuickItem *feather){
-                return feather->objectName()=="cloudFeather-"+key
-                    &&!feather->property("sourcePath").toString().isEmpty()&&!feather->property("targetPath").toString().isEmpty()
-                    &&feather->property("morphProgress").toDouble()==(active?1:0)
-                    &&feather->isVisible()==active&&feather->opacity()==(active?1:0);
-            });
-            if(matches!=1)return false;
-            if(std::count_if(frontFeathers.cbegin(),frontFeathers.cend(),[&](QQuickItem *feather){
-                return feather->objectName()=="cloudFeatherFront-"+key&&!feather->isVisible();
-            })!=1)return false;
-        }
-        return true;
+        auto *capsule=item("proxyCapsule");
+        return weave&&!weave->isVisible()&&!weave->property("moving").toBool()
+            &&weave->property("active").toBool()==active
+            &&capsule&&capsule->property("surfaceTone").toString()==(active?QStringLiteral("success"):QStringLiteral("neutral"));
     };
     check(QTest::qWaitFor([&]{return activityKnotSettled(false);},1000),QStringLiteral("An external proxy leaves all five complete Activity feathers hidden, unmorphed and idle"));
     check(item("proxyCapsule")&&item("proxyCapsule")->property("label").toString()==QStringLiteral("系统代理")
@@ -883,22 +847,17 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     QTest::qWait(200);
     if(!directory.isEmpty())window->grabWindow().save(directory+"/activity-mode.png");
     controller->setSystemProxy(true);
-    if(check(QTest::qWaitFor([&]{return controller->systemProxy()->owned()&&controller->systemProxy()->enabled()&&controller->processAlive();},10000),QStringLiteral("Rapid-wing fixture uses an actual owned Rust session"))){
-        QTest::qWait(330);
-        const auto beforeReverse=eval("SwirlProxyWingMotion.progress").toDouble();
-        check(beforeReverse>0 && beforeReverse<1,QStringLiteral("Rapid stop interrupts a visibly partial feather expansion"));
+    if(check(QTest::qWaitFor([&]{return controller->systemProxy()->owned()&&controller->systemProxy()->enabled()&&controller->processAlive();},10000),QStringLiteral("Rapid-toggle fixture uses an actual owned Rust session"))){
+        check(eval("SwirlProxyWingMotion.active && SwirlProxyWingMotion.progress===1 && !SwirlProxyWingMotion.moving").toBool(),QStringLiteral("Proxy ownership settles synchronously without long wing expansion"));
         controller->setSystemProxy(false);
-        const auto afterReverse=eval("SwirlProxyWingMotion.progress").toDouble();
-        check(qAbs(beforeReverse-afterReverse)<0.05,QStringLiteral("Actual proxy reversal preserves the current wing frame"));
         check(QTest::qWaitFor([&]{return !controller->processAlive()&&!controller->systemProxyBusy();},10000),QStringLiteral("Rapid stop finishes runtime cleanup"));
         controller->setSystemProxy(true);
-        if(check(QTest::qWaitFor([&]{return controller->systemProxy()->owned()&&controller->systemProxy()->enabled()&&controller->processAlive();},10000),QStringLiteral("Reopening during contraction starts a new actual owned session"))){
-            QTest::qWait(120);
-            check(eval("SwirlProxyWingMotion.progress>0 && SwirlProxyWingMotion.progress<1").toBool(),QStringLiteral("Interrupted contraction resumes through partial feather frames"));
+        if(check(QTest::qWaitFor([&]{return controller->systemProxy()->owned()&&controller->systemProxy()->enabled()&&controller->processAlive();},10000),QStringLiteral("Reopening starts a new actual owned session"))){
+            check(eval("SwirlProxyWingMotion.active && SwirlProxyWingMotion.progress===1 && !SwirlProxyWingMotion.moving").toBool(),QStringLiteral("Reopened session settles state without wing sweep"));
         }
         controller->setSystemProxy(false);
         check(QTest::qWaitFor([&]{return !controller->processAlive()&&!controller->systemProxyBusy()&&eval("SwirlProxyWingMotion.progress===0 && !SwirlProxyWingMotion.moving").toBool();},10000),QStringLiteral("Rapid repeated reversal settles closed without a stuck animation"));
-        check(QTest::qWaitFor([&]{return activityKnotSettled(false);},4500),QStringLiteral("Rapid actual proxy reversal resets all five whole Activity feathers and stops their animation"));
+        check(QTest::qWaitFor([&]{return activityKnotSettled(false);},2000),QStringLiteral("Rapid actual proxy reversal restores neutral Liquid Glass capsule tone without flying feathers"));
         capture("rapid-proxy-final-wing-hidden");
     }
     return finish();

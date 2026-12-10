@@ -297,6 +297,50 @@ async fn invalid_policy_dns_target_is_rejected_before_transport() {
 }
 
 #[tokio::test]
+async fn proxied_transport_view_prefers_global_anycast_before_domestic_bootstrap() {
+    let domestic: SocketAddr = "223.5.5.5:443".parse().unwrap();
+    let global: SocketAddr = "1.1.1.1:443".parse().unwrap();
+    let resolver = Resolver::default()
+        .with_config(&Dns {
+            query_family: DnsQueryFamily::Ipv4Only,
+            use_system_hosts: false,
+            tls_servers: vec![
+                DnsTlsServer {
+                    address: domestic,
+                    tls: Tls {
+                        server_name: "dns.alidns.com".into(),
+                        alpn: vec!["http/1.1".into()],
+                        ca_der_base64: None,
+                        insecure: false,
+                    },
+                    https_path: Some("/dns-query".into()),
+                },
+                DnsTlsServer {
+                    address: global,
+                    tls: Tls {
+                        server_name: "cloudflare-dns.com".into(),
+                        alpn: vec!["http/1.1".into()],
+                        ca_der_base64: None,
+                        insecure: false,
+                    },
+                    https_path: Some("/dns-query".into()),
+                },
+            ],
+            ..Dns::default()
+        })
+        .unwrap();
+    let proxied = resolver.for_proxied_transport();
+    let transport = Refusing {
+        seen: Mutex::new(vec![]),
+    };
+    let _ = proxied
+        .resolve_with_transport("overseas.fixture.invalid", 443, &transport)
+        .await;
+    assert_eq!(*transport.seen.lock().unwrap(), vec![global, domestic]);
+    assert_eq!(resolver.tls_servers[0].address, domestic);
+}
+
+#[tokio::test]
 async fn policy_endpoint_denial_survives_dot_doh_without_failover_or_shared_failure_cache() {
     struct Denied(Mutex<usize>);
     impl QueryTransport for Denied {

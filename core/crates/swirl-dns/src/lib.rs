@@ -134,7 +134,7 @@ impl Resolver {
             self.check_configured_endpoints()?;
             let started = Instant::now();
             let resolution = timeout(
-                Duration::from_secs(3),
+                Duration::from_secs(6),
                 dot::resolve_with_transport(&self.tls_servers, host, self.query_family, transport),
             )
             .await
@@ -309,6 +309,54 @@ impl Resolver {
     ) -> Self {
         self.endpoint_guard = Some(Arc::new(guard));
         self
+    }
+    /// Derive a view for DNS queries carried through an overseas/proxy outbound.
+    /// Domestic bootstrap resolvers remain first for direct physical bootstrap,
+    /// while proxied lookups prefer global Anycast endpoints before hairpinning
+    /// back to domestic public resolvers. Custom or single-server lists keep
+    /// their exact order unless both classes are present.
+    pub fn for_proxied_transport(&self) -> Self {
+        let is_domestic_bootstrap = |ip: IpAddr| {
+            matches!(
+                ip,
+                IpAddr::V4(v4)
+                    if matches!(
+                        v4.octets(),
+                        [223, 5, 5, 5]
+                            | [223, 6, 6, 6]
+                            | [119, 29, 29, 29]
+                            | [180, 184, 1, 1]
+                            | [180, 184, 2, 2]
+                    )
+            )
+        };
+        let has_domestic = self
+            .tls_servers
+            .iter()
+            .any(|s| is_domestic_bootstrap(s.address.ip()));
+        let has_global = self
+            .tls_servers
+            .iter()
+            .any(|s| !s.address.ip().is_loopback() && !is_domestic_bootstrap(s.address.ip()));
+        if !has_domestic || !has_global {
+            return self.clone();
+        }
+        let mut reordered = Vec::with_capacity(self.tls_servers.len());
+        reordered.extend(
+            self.tls_servers
+                .iter()
+                .filter(|s| !is_domestic_bootstrap(s.address.ip()))
+                .cloned(),
+        );
+        reordered.extend(
+            self.tls_servers
+                .iter()
+                .filter(|s| is_domestic_bootstrap(s.address.ip()))
+                .cloned(),
+        );
+        let mut view = self.clone();
+        view.tls_servers = reordered;
+        view
     }
     pub fn endpoint_allowed(&self, address: SocketAddr) -> bool {
         self.endpoint_guard

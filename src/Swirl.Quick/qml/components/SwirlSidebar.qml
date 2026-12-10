@@ -56,6 +56,8 @@ Item {
   x:selectionMotion.position.x;width:sidebar.width-Theme.dp(40);height:Theme.sidebarRowHeight;radius:Theme.sidebarRowRadius
   y:selectionMotion.position.y
   color:sidebar.selectedEntry && sidebar.selectedEntry.down?Theme.navigationPressed:Theme.navigationSelected
+  border.width:Theme.increaseContrast?Theme.borderWidth:1/Screen.devicePixelRatio
+  border.color:Theme.increaseContrast?Theme.text:Theme.withAlpha(Theme.dark?"#FFFFFF":"#000000",Theme.dark?0.12:0.06)
   scale:sidebar.selectedEntry && sidebar.selectedEntry.down?SwirlMotion.pressScale:1
   Behavior on scale {enabled:!SwirlMotion.reduced;NumberAnimation {duration:SwirlMotion.releaseDuration;easing.type:Easing.OutCubic}}
   Behavior on color {enabled:!SwirlMotion.reduced;ColorAnimation {duration:SwirlMotion.pressDuration}}

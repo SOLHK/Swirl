@@ -1063,7 +1063,7 @@ Item {
         QQuickItem *workspaceBase=nullptr;
         if(workspace)for(auto *child:workspace->childItems())if(child->property("tintOpacity").isValid()){workspaceBase=child;break;}
         check(workspaceBase && workspaceBase->property("tintOpacity").toReal()==1 && workspaceBase->property("color").value<QColor>()==eval("Theme.canvas").value<QColor>(),"opaque workspace base still uses the shared canvas token");
-        check(source && source->isVisible(),"opaque workspace keeps the original global wing visible");
+        check(source && !source->isVisible(),"opaque workspace keeps retired global wings disabled by default");
         eval("Theme.transparency=true");QTest::qWait(150);
         check(noSampling() && clearMaterial(capture(glass)) && unchangedParent(),"restoring window transparency preserves the original clear sidebar scene");
     }
@@ -1077,9 +1077,9 @@ Item {
         check(proxy->property("proxyEnabled").toBool()==active,"master proxy control reflects Swirl runtime and owned settings");
         const auto label=stopping?QStringLiteral("正在关闭代理…"):pending?QStringLiteral("正在开启代理…"):QStringLiteral("系统代理");
         check(proxy->property("label").toString()==label,"proxy label is stable outside explicit pending operations");
-        check(eval("proxyCapsule.proxyWing && SwirlProxyWingMotion.active===proxyCapsule.proxyOwned && proxyCapsule.Accessible.description===proxyCapsule.detail").toBool(),"production wing ownership and accessible status stay bound to actual runtime state");
+        check(eval("!proxyCapsule.proxyWing && proxyCapsule.surfaceTone===proxyCapsule.tone && SwirlProxyWingMotion.active===proxyCapsule.proxyOwned && proxyCapsule.Accessible.description===proxyCapsule.detail").toBool(),"production Liquid Glass capsule tone and accessible status stay bound to actual runtime state");
         auto *weave=find(window->contentItem(),"activityCloudKnotWeave");
-        check(weave && weave->property("active").toBool()==proxy->property("proxyOwned").toBool(),"Activity knot animation is bound to actual owned proxy state");
+        check(weave && !weave->isVisible() && !weave->property("moving").toBool() && weave->property("active").toBool()==proxy->property("proxyOwned").toBool(),"Activity flying feathers remain disabled while state stays bound to actual owned proxy state");
     } else check(false,"system proxy switch exists");
     QQmlComponent proxyFixture(qmlEngine(window));
     proxyFixture.setData(R"QML(

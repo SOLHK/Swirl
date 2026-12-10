@@ -13,8 +13,11 @@ Rectangle {
     implicitWidth: caption.implicitWidth + Theme.dp(busy?40:20)
     implicitHeight:Theme.dp(24)
     radius:Theme.roundedRadius(width,height)
-    border.width:Theme.increaseContrast?Theme.borderWidth:0
-    border.color: Theme.glassRim
+    border.width:Theme.increaseContrast?Theme.borderWidth:1/Screen.devicePixelRatio
+    border.color: Theme.increaseContrast ? Theme.glassRim
+        : tone === "success" ? Theme.withAlpha(Theme.successText, Theme.dark ? 0.28 : 0.18)
+        : tone === "warning" ? Theme.withAlpha(Theme.warningText, Theme.dark ? 0.28 : 0.18)
+        : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", Theme.dark ? 0.10 : 0.06)
     color: tone === "success" ? Theme.successSurface : tone === "warning" ? Theme.warningSurface : tone === "accent" ? Theme.selected : Theme.buttonBase
     SwirlText {
         id: caption

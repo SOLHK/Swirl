@@ -1490,6 +1490,7 @@ async fn pin_proxy_target(
         return Ok(());
     }
     let original = routed.target.clone();
+    let resolver = routed.resolver.for_proxied_transport();
     let transport = PolicyDnsTransport {
         node: routed.node.clone(),
         transport: routed.transport.clone(),
@@ -1498,9 +1499,7 @@ async fn pin_proxy_target(
     };
     let addresses = timeout(
         routed.limit,
-        routed
-            .resolver
-            .resolve_with_transport(&original.host, original.port, &transport),
+        resolver.resolve_with_transport(&original.host, original.port, &transport),
     )
     .await
     .map_err(|_| "IngressTargetDnsTimeout")??;
@@ -1589,11 +1588,16 @@ async fn classify(
         boundary.map_or_else(|| resolver.clone(), |boundary| boundary.resolver(resolver));
     let result =
         if plan.prepared.runtime.policy.classification_dns == ClassificationDns::ViaDefaultPolicy {
-            let selected = plan.policies.resolve(
-                &plan.prepared.runtime.policy.default_policy.target,
-                "policy:default",
-                "classification-dns",
-            )?;
+            let limit = Duration::from_millis(plan.prepared.runtime.limits.handshake_timeout_ms);
+            let selected = plan
+                .policies
+                .resolve_awaiting_initial(
+                    &plan.prepared.runtime.policy.default_policy.target,
+                    "policy:default",
+                    "classification-dns",
+                    limit,
+                )
+                .await?;
             let node = plan
                 .prepared
                 .base
@@ -1602,7 +1606,11 @@ async fn classify(
                 .find(|node| node.id == selected.leaf)
                 .ok_or("MissingTarget")?
                 .clone();
-            let limit = Duration::from_millis(plan.prepared.runtime.limits.handshake_timeout_ms);
+            let resolver = if matches!(node.outbound, Outbound::Direct {}) {
+                resolver
+            } else {
+                Arc::new(resolver.for_proxied_transport())
+            };
             let bootstrap = boundary.map_or_else(
                 || plan.prepared.resolver.clone(),
                 |boundary| boundary.resolver(&plan.prepared.resolver),
@@ -1740,7 +1748,15 @@ async fn route(
         .service_policy_id
         .as_deref()
         .unwrap_or("policy:default");
-    let resolved = plan.policies.resolve(&decision.target, entry, service)?;
+    let resolved = plan
+        .policies
+        .resolve_awaiting_initial(
+            &decision.target,
+            entry,
+            service,
+            Duration::from_millis(runtime.limits.handshake_timeout_ms),
+        )
+        .await?;
     let node = plan
         .prepared
         .base

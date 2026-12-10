@@ -513,14 +513,18 @@ impl FlowDispatcher {
                 if matches!(routed.node.outbound, Outbound::Reject {}) {
                     return Err("Rejected");
                 }
+                let resolver = if matches!(routed.node.outbound, Outbound::Direct {}) {
+                    routed.resolver.clone()
+                } else {
+                    Arc::new(routed.resolver.for_proxied_transport())
+                };
                 let transport = PolicyDnsTransport {
                     node: routed.node,
                     transport: routed.transport,
-                    bootstrap: routed.resolver.clone(),
+                    bootstrap: routed.resolver,
                     limit: routed.limit,
                 };
-                let addresses = routed
-                    .resolver
+                let addresses = resolver
                     .resolve_with_transport(&host, port, &transport)
                     .await?;
                 if let Some(gateway) = &gateway {

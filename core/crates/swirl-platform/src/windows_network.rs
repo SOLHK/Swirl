@@ -60,11 +60,21 @@ impl NetworkSnapshot {
             .filter(|r| r.destination.addr().is_ipv6() == ipv6)
             .collect::<Vec<_>>();
         if family_routes.iter().any(|r| {
-            r.destination.prefix_len() == 1
-                || !self
-                    .adapters
-                    .iter()
-                    .any(|a| a.identity.index == r.interface_index && a.hardware)
+            if r.destination.prefix_len() == 1 {
+                return true;
+            }
+            match self
+                .adapters
+                .iter()
+                .find(|a| a.identity.index == r.interface_index)
+            {
+                // A disconnected virtual adapter (such as an inactive WSL,
+                // Hyper-V or stopped VPN NIC) can retain an inactive route row
+                // in ActiveStore without capturing traffic. Missing or active
+                // non-hardware default routes still fail closed as conflicts.
+                Some(adapter) => adapter.up && !adapter.hardware,
+                None => true,
+            }
         }) {
             return Err(io::Error::new(
                 io::ErrorKind::AlreadyExists,
@@ -879,8 +889,13 @@ try {
     @{identity=@{index=[uint32]$_.ifIndex;guid=([guid]$_.InterfaceGuid).ToString('D').ToLowerInvariant()};name=[string]$_.Name;up=([uint32]$status.Value -eq 1);hardware=[bool]$_.HardwareInterface;present=([uint32]$status.Value -ne 6)}
   })
   $routes = @(Get-NetRoute -PolicyStore ActiveStore -ErrorAction Stop | Where-Object { $_.DestinationPrefix -in @('0.0.0.0/0','::/0','0.0.0.0/1','128.0.0.0/1','::/1','8000::/1') } | ForEach-Object {
-    $ipif = Get-NetIPInterface -InterfaceIndex $_.InterfaceIndex -AddressFamily $_.AddressFamily -ErrorAction Stop
-    @{interface_index=[uint32]$_.InterfaceIndex;destination=[string]$_.DestinationPrefix;next_hop=[string]$_.NextHop;metric=([uint32]$_.RouteMetric + [uint32]$ipif.InterfaceMetric)}
+    $ipifRows = @(Get-NetIPInterface -InterfaceIndex $_.InterfaceIndex -AddressFamily $_.AddressFamily -PolicyStore ActiveStore -ErrorAction Stop)
+    $ifMetric = [uint32]0
+    if ($ipifRows.Count -gt 0) {
+      $metricProp = $ipifRows[0].PSObject.Properties['InterfaceMetric']
+      if ($null -ne $metricProp -and $null -ne $metricProp.Value) { $ifMetric = [uint32]$metricProp.Value }
+    }
+    @{interface_index=[uint32]$_.InterfaceIndex;destination=[string]$_.DestinationPrefix;next_hop=[string]$_.NextHop;metric=([uint32]$_.RouteMetric + $ifMetric)}
   })
   ConvertTo-Json -InputObject @{adapters=$adapters;routes=$routes} -Compress -Depth 8
 } catch {
@@ -1405,6 +1420,42 @@ function Remove-NetFirewallRule { throw 'An audit must never remove a rule' }
         ] {
             assert!(mocked_dns_guard_audit(drift).is_err(), "{drift}");
         }
+    }
+
+    #[test]
+    fn physical_egress_ignores_down_virtual_default_routes_and_handles_null_metrics() {
+        const MOCK: &str = r#"
+function Get-NetAdapter {
+  [pscustomobject]@{ifIndex=11;InterfaceGuid='00000000-0000-0000-0000-000000000011';Name='Wi-Fi';HardwareInterface=$true;InterfaceOperationalStatus=1}
+  [pscustomobject]@{ifIndex=22;InterfaceGuid='00000000-0000-0000-0000-000000000022';Name='Stopped VPN';HardwareInterface=$false;InterfaceOperationalStatus=2}
+}
+function Get-NetRoute {
+  [pscustomobject]@{InterfaceIndex=11;AddressFamily='IPv4';DestinationPrefix='0.0.0.0/0';NextHop='192.168.1.1';RouteMetric=0}
+  [pscustomobject]@{InterfaceIndex=22;AddressFamily='IPv4';DestinationPrefix='0.0.0.0/0';NextHop='0.0.0.0';RouteMetric=0}
+}
+function Get-NetIPInterface {
+  param([uint32]$InterfaceIndex,[string]$AddressFamily,[string]$PolicyStore)
+  if ($PolicyStore -ne 'ActiveStore') { throw 'Snapshot read PersistentStore instead of ActiveStore' }
+  if ($InterfaceIndex -eq 11) {
+    [pscustomobject]@{InterfaceMetric=[uint32]25}
+    [pscustomobject]@{InterfaceMetric=[uint32]90}
+  } else {
+    [pscustomobject]@{InterfaceMetric=$null}
+  }
+}
+"#;
+        let mut snapshot: NetworkSnapshot =
+            run_json(&format!("{MOCK}\n{SNAPSHOT_SCRIPT}"), &json!({})).unwrap();
+        assert_eq!(
+            snapshot.physical_egress(false).unwrap(),
+            InterfaceIdentity::new(11, 0x11)
+        );
+        // Once the virtual adapter is Up, its default route must fail closed.
+        snapshot.adapters[1].up = true;
+        assert_eq!(
+            snapshot.physical_egress(false).unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
     }
 
     #[test]

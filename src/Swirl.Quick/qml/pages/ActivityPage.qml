@@ -20,8 +20,8 @@ Item {
     property bool sceneSettled: true
     property real sceneRevision: 0
     onSceneSettledChanged: if (sceneSettled) Qt.callLater(updateLayoutOrigin)
-    readonly property real ribbonTourProgress: overviewActive && statusWeave.release < 1 ? statusWeave.progress : 1
-    readonly property real ribbonTourStrength: overviewActive && sceneSettled ? 1 - statusWeave.release : 0
+    readonly property real ribbonTourProgress: 1
+    readonly property real ribbonTourStrength: 0
     onSceneRevisionChanged: Qt.callLater(updateLayoutOrigin)
     readonly property var telemetry: engineController.telemetry
     readonly property real contentLogicalWidth: content.width
@@ -59,14 +59,25 @@ Item {
     readonly property string proxySummary: engineController.systemProxyStopping ? qsTr("正在恢复系统设置") : engineController.systemProxyBusy ? qsTr("正在开启代理") : proxyOwned ? qsTr("系统代理运行中") : engineController.processAlive ? qsTr("内核运行中，系统代理未接管") : qsTr("代理未开启")
     readonly property string runtimeLabel: proxyPhase === "pending" ? qsTr("切换中") : proxyError.length ? qsTr("需检查") : connected ? qsTr("运行中") : engineController.processAlive ? qsTr("等待内核") : qsTr("未启动")
     readonly property bool runtimeHealthy: connected && proxyPhase !== "pending" && !proxyError.length
+    function cleanTargetLabel(raw) {
+        const text = String(raw || "")
+        const match = text.match(/^\uD83C([\uDDE6-\uDDFF])\uD83C([\uDDE6-\uDDFF])\s*(.*)$/)
+        if (!match) return text
+        const iso = String.fromCharCode(65 + match[1].charCodeAt(0) - 0xDDE6, 65 + match[2].charCodeAt(0) - 0xDDE6)
+        const rest = match[3].trim()
+        if (!rest.length) return iso
+        if (rest.slice(0, 2).toUpperCase() === iso && (rest.length === 2 || !/[A-Za-z]/.test(rest[2])))
+            return rest
+        return iso + " · " + rest
+    }
     readonly property var defaultTarget: ((engineController.policyDocument || {}).default_policy || {}).target || ({})
     readonly property string defaultTargetName: {
         if (defaultTarget.kind === "direct") return qsTr("直连")
         const entry = engineController.policyTargetOptions.find(option => option.kind === defaultTarget.kind && option.id === defaultTarget.id)
-        return entry ? entry.name : qsTr("尚未分配")
+        return entry ? cleanTargetLabel(entry.name) : qsTr("尚未分配")
     }
     readonly property var actualNode: engineController.nodeCatalog.find(node => node.id === engineController.activeNodeId) || ({})
-    readonly property string currentNodeName: actualNode.name || (engineController.activeNodeId.length ? qsTr("节点详情未提供") : engineController.processAlive ? qsTr("由规则选择出口") : qsTr("尚未连接"))
+    readonly property string currentNodeName: actualNode.name ? cleanTargetLabel(actualNode.name) : (engineController.activeNodeId.length ? qsTr("节点详情未提供") : engineController.processAlive ? qsTr("由规则选择出口") : qsTr("尚未连接"))
     readonly property var diagnosticFailures: ["internet", "router", "dns", "proxy"].map(key => telemetry.latencies[key] || "").filter(value => value.length > 0 && !/^\d+ ms$/.test(value) && ["未连接", "尚未测量", "尚未检测", "未支持", "测量中", "正在测量", "节点检测进行中"].indexOf(value) < 0)
     readonly property bool diagnosticWarning: diagnosticFailures.length > 0
     readonly property string diagnosticSummary: diagnosticWarning ? diagnosticFailures[0] : internetMeasured ? qsTr("HTTPS 完整请求") : telemetry.measurementState || qsTr("尚未检测")
@@ -221,16 +232,13 @@ Item {
                         onActivated: page.openCard(statusCard, "connection", title)
                         Item {
                             id: statusEmblem; objectName: "activityStatusEmblem"
-                            // The title spans the card; everything below shares a
-                            // permanent text/art split, even while disconnected.
-                            x: statusCard.width - width; y: Theme.dp(52)
-                            width: Math.min(Theme.dp(160), statusCard.width * 0.44)
-                            height: statusCard.height - y - page.cardInset
+                            x: statusCard.width; y: Theme.dp(52)
+                            width: 0; height: 0; visible: false
                             Accessible.ignored: true
                         }
                         ColumnLayout {
                             id: statusBody; objectName: "activityStatusBody"
-                            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: page.cardInset; spacing: page.moduleGap
+                            anchors.fill: parent; anchors.margins: page.cardInset; spacing: Theme.dp(6)
                             RowLayout {
                                 objectName: "activityStatusHeader"; Layout.minimumHeight: Theme.dp(28); Layout.fillWidth: true; spacing: Theme.dp(8)
                                 CardTitle { id: statusTitle; objectName: "activityConnectionDetails"; text: qsTr("连接状态"); Layout.fillWidth: true }
@@ -241,20 +249,19 @@ Item {
                             ColumnLayout {
                                 objectName: "activityNodeSection"
                                 Layout.fillWidth: true; Layout.minimumWidth: 0
-                                Layout.rightMargin: statusEmblem.width - page.cardInset + Theme.dp(6)
-                                Layout.minimumHeight: Theme.dp(64); Layout.preferredHeight: Theme.dp(64); Layout.maximumHeight: Theme.dp(64); spacing: Theme.dp(3)
+                                Layout.fillHeight: true; Layout.minimumHeight: Theme.dp(46); spacing: Theme.dp(3)
                                 SwirlText { text: page.engineController.activeNodeId.length ? qsTr("当前节点") : qsTr("当前出口"); color: Theme.muted; font.pixelSize: Theme.fontSize(12) }
-                                SwirlText { id: currentNode; objectName: "activityCurrentNode"; text: page.currentNodeName; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.fillHeight: true; color: Theme.text; font.pixelSize: Theme.fontSize(16); font.weight: Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight;  }
+                                SwirlText { id: currentNode; objectName: "activityCurrentNode"; text: page.currentNodeName; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.minimumWidth: 0; color: Theme.text; font.pixelSize: Theme.fontSize(17); font.weight: Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
                             }
-                            ColumnLayout {
-                                objectName: "activityIpSection"; Layout.fillWidth: true; spacing: Theme.dp(2)
-                                Layout.rightMargin: statusEmblem.width - page.cardInset + Theme.dp(6)
-                                SwirlText { text: qsTr("出口 IP"); color: Theme.muted; font.pixelSize: Theme.fontSize(12) }
-                                SwirlText { id: exitIp; objectName: "activityExitIpValue"; text: page.telemetry.externalIp || qsTr("尚未测量"); textFormat: Text.PlainText; tabularFigures: true; Layout.fillWidth: true; Layout.minimumWidth: 0; color: Theme.text; font.pixelSize: Theme.fontSize(14); font.weight: Font.Medium; elide: Text.ElideRight;  }
+                            RowLayout {
+                                objectName: "activityIpSection"; Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: Theme.dp(8)
+                                SwirlText { text: qsTr("出口 IP"); color: Theme.muted; font.pixelSize: Theme.fontSize(12); Layout.preferredWidth: Theme.dp(64); Layout.alignment: Qt.AlignBaseline }
+                                SwirlText { id: exitIp; objectName: "activityExitIpValue"; text: page.telemetry.externalIp || qsTr("尚未测量"); textFormat: Text.PlainText; tabularFigures: true; Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignBaseline; horizontalAlignment: Text.AlignRight; color: Theme.text; font.pixelSize: Theme.fontSize(13); font.weight: Font.Medium; elide: Text.ElideRight }
                             }
-                            Fact { objectName: "activityNetworkFact"; Layout.rightMargin: statusEmblem.width - page.cardInset + Theme.dp(6); caption: qsTr("网络"); value: page.network.type || qsTr("未连接") }
-                            Fact { objectName: "activityProfileFact"; Layout.rightMargin: statusEmblem.width - page.cardInset + Theme.dp(6); caption: qsTr("配置"); value: extensionsProvider.profileName || qsTr("未提供") }
-                            Fact { objectName: "activityPolicyFact"; Layout.rightMargin: statusEmblem.width - page.cardInset + Theme.dp(6); caption: qsTr("默认策略"); value: page.defaultTargetName }
+                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1 / Screen.devicePixelRatio; color: Theme.increaseContrast ? Theme.separator : Theme.withAlpha(Theme.text, 0.06) }
+                            Fact { objectName: "activityNetworkFact"; valueAlignment: Text.AlignRight; caption: qsTr("网络"); value: page.network.type || qsTr("未连接") }
+                            Fact { objectName: "activityProfileFact"; valueAlignment: Text.AlignRight; caption: qsTr("配置"); value: extensionsProvider.profileName || qsTr("未提供") }
+                            Fact { objectName: "activityPolicyFact"; valueAlignment: Text.AlignRight; caption: qsTr("默认策略"); value: page.defaultTargetName }
                         }
                     }
                 }
@@ -438,25 +445,19 @@ Item {
                 ParentChange { target: diagnosticCard; parent: diagnosticNarrowSlot }
                 ParentChange { target: connectionsCard; parent: connectionsNarrowSlot }
             }
-            SwirlCloudKnotWeave {
+            Item {
                 id: statusWeave
                 objectName: "activityCloudKnotWeave"
-                anchors.fill: parent
-                visible: page.sceneSettled
-                z: 2
-                connectionItem: statusCard; transferItem: trafficCard; sourcesItem: sourcesCard
-                diagnosticItem: diagnosticCard; connectionsItem: connectionsCard
-                knotTarget: statusEmblem
-                cardViewport: scroll
-                behindCards: page.ribbonBack; frontLayer: page.ribbonFront
-                cardItems: [statusCard, trafficCard, sourcesCard, diagnosticCard, connectionsCard]
-                proxyAnchor: page.proxyAnchor; sidebarAnchor: page.sidebarAnchor; wingScene: page.wingScene
-                toolbarItems: page.toolbarItems
-                wide: page.wide; gap: content.gap
-                active: page.proxyOwned && page.runtimeHealthy && !page.engineController.systemProxyStopping
-                presentationActive: page.overviewActive
-                // Global decorative views follow the overview's detail fade.
-                opacity: 1 - details.progress
+                visible: false
+                property bool active: page.proxyOwned && page.runtimeHealthy && !page.engineController.systemProxyStopping
+                property bool presentationActive: page.overviewActive
+                readonly property bool moving: false
+                property real progress: 0
+                property real release: 1
+                function updateGeometry() {}
+                function previewAt() {}
+                function retarget() {}
+                Accessible.ignored: true
             }
         }
     }

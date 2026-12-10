@@ -402,29 +402,6 @@ SwirlPageHost {
     check("production-wing-belongs-to-main-scene",wing && wingScene
         && wing->window()==window && wingScene->window()==window
         && wingScene->isAncestorOf(wing));
-    // The accepted whole-feather master puts transparency in each painted
-    // gradient. Its container stays opaque; multiplying the retired global
-    // wingOpacity here would incorrectly dim the current artwork a second time.
-    const auto wingState=[&](QQuickItem *visual){
-        QVariantList state;
-        if(!visual)return state;
-        bool visualTransformValid=false;
-        const auto visualTransform=visual->itemTransform(window->contentItem(),&visualTransformValid);
-        if(!visualTransformValid)return state;
-        state.append(visual->opacity());state.append(visual->scale());state.append(visual->rotation());
-        state.append(visual->property("progress"));
-        state.append(QVariant::fromValue(visualTransform));
-        for(int i=0;i<visual->property("featherCount").toInt();++i){
-            auto *feather=findVisual(visual,"wingFeather"+QString::number(i));
-            if(!feather)return QVariantList();
-            bool featherTransformValid=false;
-            const auto featherTransform=feather->itemTransform(visual,&featherTransformValid);
-            if(!featherTransformValid)return QVariantList();
-            state.append(feather->opacity());state.append(feather->property("reveal"));
-            state.append(QVariant::fromValue(featherTransform));
-        }
-        return state;
-    };
     const auto settledFeathers=[&](QQuickItem *visual,const char *phase){
         const int count=visual?visual->property("featherCount").toInt():0;
         bool settled=visual&&visual->property("progress").toDouble()==1&&visual->opacity()==1&&count>0;
@@ -492,23 +469,49 @@ SwirlPageHost {
         if(!settled)qInfo().noquote()<<"APEC_WING_SETTLED_FAILURE"<<QJsonDocument(evidence).toJson(QJsonDocument::Compact);
         return settled;
     };
-    check("production-wing-entry-already-consumed",wing && eval("appSceneBackdrop.entranceConsumed").toBool());
-    check("production-wing-settles-every-feather-with-painted-transparency",settledFeathers(wing,"production"));
-    const auto restingWing=wingState(wing);
+    check("production-wings-stay-disabled-and-free-at-rest",wingScene && !eval("appSceneBackdrop.wingsEnabled").toBool()
+        && !eval("appSceneBackdrop.presenting").toBool() && !eval("appSceneBackdrop.entering").toBool());
     eval("AppState.navigate('overview')");wait(35);
-    check("wing-persists-off-home",wing && !eval("appSceneBackdrop.entering").toBool()
-        && eval("appSceneBackdrop.progress===1").toBool()
-        && !restingWing.isEmpty() && wingState(wing)==restingWing);
+    check("backdrop-stays-idle-off-home",!eval("appSceneBackdrop.presenting").toBool() && !eval("appSceneBackdrop.entering").toBool());
     eval("AppState.navigate('activity')");wait(80);
-    check("wing-does-not-replay-on-navigation",wing && !eval("appSceneBackdrop.entering").toBool()
-        && !restingWing.isEmpty() && wingState(wing)==restingWing);
+    check("backdrop-stays-idle-on-navigation",!eval("appSceneBackdrop.presenting").toBool() && !eval("appSceneBackdrop.entering").toBool());
     window->showMinimized();wait(40);
     check("wing-minimize-stops-render-motion",!eval("appSceneBackdrop.presenting").toBool() && !eval("appSceneBackdrop.entering").toBool());
     window->showNormal();wait(80);
-    check("wing-does-not-replay-on-restore",!eval("appSceneBackdrop.entering").toBool() && wing && wing->scale()==1 && wing->rotation()==0);
+    check("wing-does-not-replay-on-restore",!eval("appSceneBackdrop.presenting").toBool() && !eval("appSceneBackdrop.entering").toBool());
+
+    {
+        QQmlComponent glassControlsComponent(qmlEngine(window));
+        glassControlsComponent.setData(R"QML(
+import QtQuick
+import SwirlQuick
+Item {
+    width: 320; height: 80
+    property alias sw: sw
+    property alias tabs: tabs
+    SwirlToggle { id: sw; checked: false }
+    SwirlSegmentedControl { id: tabs; y: 36; options: ["A", "B", "C"]; currentIndex: 0 }
+}
+)QML", QUrl("qrc:/qt/qml/SwirlQuick/LiquidGlassControlsFixture.qml"));
+        std::unique_ptr<QObject> controlsOwner(glassControlsComponent.create(qmlContext(window)));
+        auto *controls = qobject_cast<QQuickItem *>(controlsOwner.get());
+        check("liquid-glass-controls-fixture-load", controls != nullptr);
+        if (controls) {
+            controls->setParentItem(window->contentItem());
+            qmlEngine(window)->rootContext()->setContextProperty("lgFixture", controls);
+            eval("Theme.reduceMotion=false;lgFixture.sw.checked=true;lgFixture.tabs.currentIndex=2");
+            wait(25);
+            const bool settledControls = QTest::qWaitFor([&] {
+                return eval("Math.abs(lgFixture.tabs.currentIndex - 2) === 0").toBool();
+            }, 1500);
+            wait(320);
+            check("liquid-glass-spring-controls-converge-at-rest", settledControls && eval("lgFixture.sw.checked && lgFixture.tabs.currentIndex===2").toBool());
+            qmlEngine(window)->rootContext()->setContextProperty("lgFixture", static_cast<QObject *>(nullptr));
+        }
+    }
 
     QQmlComponent entryComponent(qmlEngine(window));
-    entryComponent.setData("import QtQuick; import SwirlQuick; SwirlWorkspaceBackdrop {width:914;height:672;visible:false}",QUrl("qrc:/qt/qml/SwirlQuick/WingEntryFixture.qml"));
+    entryComponent.setData("import QtQuick; import SwirlQuick; SwirlWorkspaceBackdrop {width:914;height:672;visible:false;wingsEnabled:true}",QUrl("qrc:/qt/qml/SwirlQuick/WingEntryFixture.qml"));
     std::unique_ptr<QObject> entryOwner(entryComponent.createWithInitialProperties({{"targetWindow",QVariant::fromValue(window)}},qmlContext(window)));
     auto *entry=qobject_cast<QQuickItem *>(entryOwner.get());
     check("fresh-wing-fixture-load",entry!=nullptr);

@@ -16,18 +16,46 @@ Item {
     function segmentWidth(index) { return segmentStart(index+1)-segmentStart(index) }
     signal activated(int index, string value)
     implicitHeight:Theme.statusHeight; implicitWidth:Theme.dp(295)
-    Rectangle { anchors.fill:parent; radius:control.rounded ? Theme.pillRadius(height) : Theme.segmentedRadius; color:Theme.buttonBase; border.width:Theme.increaseContrast?Theme.borderWidth:0; border.color:Theme.text }
     Rectangle {
-        property real selectionPosition:control.currentIndex
-        x:Theme.dp(2)+control.segmentStart(selectionPosition);y:Theme.dp(2)
-        width:control.segmentWidth(control.currentIndex)
-        height:control.height-Theme.dp(4)
-        radius:control.rounded?Theme.pillRadius(height):Theme.segmentedSelectedRadius
-        color:control.accentSelection?Theme.primaryButton:Theme.segmentSelected
-        opacity:control.enabled?1:0.45
-        border.width:0
-        border.color:Theme.controlBorder
-        Behavior on selectionPosition{enabled:!SwirlMotion.reduced;NumberAnimation{duration:SwirlMotion.switchDuration;easing.type:Easing.OutCubic}}
+        anchors.fill: parent
+        radius: control.rounded ? Theme.pillRadius(height) : Theme.segmentedRadius
+        color: Theme.buttonBase
+        border.width: Theme.increaseContrast ? Theme.borderWidth : 1 / Screen.devicePixelRatio
+        border.color: Theme.increaseContrast ? Theme.text : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", Theme.dark ? 0.08 : 0.05)
+    }
+    Rectangle {
+        id: lensPill
+        property real selectionPosition: control.currentIndex
+        readonly property real travelAmount: SwirlMotion.reduced ? 0 : Math.min(1, Math.abs(control.currentIndex - selectionPosition) * 1.65)
+        x: Theme.dp(2) + control.segmentStart(selectionPosition)
+        y: Theme.dp(2)
+        width: control.segmentWidth(control.currentIndex)
+        height: control.height - Theme.dp(4)
+        scale: 1 + 0.025 * travelAmount
+        radius: control.rounded ? Theme.pillRadius(height) : Theme.segmentedSelectedRadius
+        readonly property color baseFill: control.accentSelection ? Theme.primaryButton : Theme.segmentSelected
+        color: Theme.withAlpha(baseFill, 1 - 0.16 * travelAmount)
+        opacity: control.enabled ? 1 : 0.45
+        border.width: Theme.increaseContrast ? Theme.borderWidth : 1 / Screen.devicePixelRatio
+        border.color: Theme.increaseContrast ? Theme.controlBorder
+            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.16 : 0.08) + 0.18 * travelAmount)
+        Behavior on selectionPosition {
+            enabled: !SwirlMotion.reduced
+            SpringAnimation { spring: 5.0; damping: 0.40; mass: 0.25; epsilon: 0.0008 }
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1 / Screen.devicePixelRatio
+            radius: Math.max(0, parent.radius - 1 / Screen.devicePixelRatio)
+            visible: !Theme.increaseContrast && !control.accentSelection
+            opacity: (Theme.dark ? 0.14 : 0.55) + 0.25 * lensPill.travelAmount
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#80FFFFFF" }
+                GradientStop { position: 0.55; color: "#00FFFFFF" }
+                GradientStop { position: 1.0; color: "#10000000" }
+            }
+            Accessible.ignored: true
+        }
     }
     Row {
         anchors.fill: parent; anchors.margins:Theme.dp(2)

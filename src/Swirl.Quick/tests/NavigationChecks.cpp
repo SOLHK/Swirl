@@ -577,16 +577,18 @@ int runNavigationChecks(QQuickWindow *window,EngineController *controller,const 
    check(caption&&value&&qAbs(caption->mapToScene(QPointF(0,caption->baselineOffset())).y()-value->mapToScene(QPointF(0,value->baselineOffset())).y())*dpr<=.5
        &&caption->property("text").toString()==QStringLiteral("默认策略")&&value->property("text").toString()==eval("pageLoader.item.defaultTargetName").toString()&&!caption->property("truncated").toBool()&&!value->property("truncated").toBool(),
        "Activity default-policy caption and actual target remain complete on the same rendered baseline");
-   bool contained=card&&fact&&emblem&&header&&arrow;
+   bool contained=card&&fact&&emblem&&header&&arrow&&!emblem->isVisible();
    if(contained){
-    const auto cardBounds=QRectF(QPointF(),card->size()),emblemBounds=emblem->mapRectToItem(card,emblem->boundingRect());
-    contained&=cardBounds.contains(emblemBounds)&&cardBounds.contains(header->mapRectToItem(card,header->boundingRect()))&&header->boundingRect().contains(arrow->mapRectToItem(header,arrow->boundingRect()));
+    const auto cardBounds=QRectF(QPointF(),card->size());
+    contained&=cardBounds.contains(header->mapRectToItem(card,header->boundingRect()))&&header->boundingRect().contains(arrow->mapRectToItem(header,arrow->boundingRect()));
     for(const auto &name:QStringList{"activityNodeSection","activityIpSection","activityNetworkFact","activityProfileFact","activityPolicyFact"}){
      auto *section=item(name);const auto rect=section?section->mapRectToItem(card,section->boundingRect()):QRectF();
-     contained&=section&&cardBounds.contains(rect)&&(rect.right()-emblemBounds.left())*dpr<=.5;
+     contained&=section&&cardBounds.contains(rect);
     }
    }
-   check(contained,"Activity status text and policy facts remain inside the opaque card and outside the reserved feather area");
+   check(contained,"Activity status text and policy facts span cleanly inside the full-width opaque card without wing reservation");
+   check(eval(QStringLiteral("pageLoader.item.cleanTargetLabel('\\uD83C\\uDDEF\\uD83C\\uDDF5JP-04 \\u00B7 Tokyo')==='JP-04 \\u00B7 Tokyo' && pageLoader.item.cleanTargetLabel('\\uD83C\\uDDED\\uD83C\\uDDF0\\u9999\\u6E2F 01')==='HK \\u00B7 \\u9999\\u6E2F 01'")).toBool(),
+       "Activity target label deduplicates Windows regional-indicator flag prefixes");
    buttonSamples.append(QJsonObject{{"button","activityStatusCard"},{"phase","status-policy-alignment"},{"arrowCentered",centered},{"textContained",contained},{"card",geometryEvidence(card)},{"header",geometryEvidence(header)},{"arrow",geometryEvidence(arrow)},{"policyCaption",geometryEvidence(caption)},{"policyValue",geometryEvidence(value)},{"brandArea",geometryEvidence(emblem)}});
   };
   check(route("processes"),"marked process-page audit settles");

@@ -641,12 +641,27 @@ void RustCoreEngine::startV2(const EngineStartOptions &options){
  if(!m_command){if(!m_library.load()){fail(Error::MissingExecutable,m_library.errorString());return;}m_command=m_library.command();}
  if(!m_library.supportsConfigurationV2()){fail(Error::ConfigurationFailed,QStringLiteral("内核不支持 V2 配置事务，未降级为旧路由语义。"));return;}
  if(options.tunEnabled){
+  const auto describeTunFailure=[](const QString &code){
+   if(code==QStringLiteral("TunNetworkConflict"))
+    return QStringLiteral("检测到其他活动 VPN 或虚拟网卡（如 Clash / Mihomo TUN）正接管系统默认路由，请先关闭其他代理软件的 TUN 模式后再开启（TunNetworkConflict）");
+   if(code==QStringLiteral("TunPhysicalNetworkUnavailable"))
+    return QStringLiteral("未检测到可用的物理网卡默认路由，请检查 Wi-Fi 或以太网连接（TunPhysicalNetworkUnavailable）");
+   if(code==QStringLiteral("TunDnsGuardNotEnforced"))
+    return QStringLiteral("Windows Defender 防火墙未生效本地 DNS 保护规则，请确认系统防火墙服务已开启（TunDnsGuardNotEnforced）");
+   if(code==QStringLiteral("TunBrokerElevationCancelled"))
+    return QStringLiteral("管理员授权已取消，未开启 TUN 模式（TunBrokerElevationCancelled）");
+   if(code==QStringLiteral("TunRecoveryRequired"))
+    return QStringLiteral("上次 TUN 会话尚未完成网络恢复，请先点击“恢复网络”（TunRecoveryRequired）");
+   if(code==QStringLiteral("DnsEncryptedUpstreamRequired"))
+    return QStringLiteral("TUN 模式需要加密 DNS（DoH / DoT）（DnsEncryptedUpstreamRequired）");
+   return code;
+  };
   const auto preflightId=options.configurationRequestId.isEmpty()?QUuid::createUuid().toString(QUuid::WithoutBraces):options.configurationRequestId;
   const auto preflight=call({{"control_schema",2},{"op","validate_configuration_v2"},{"request_id",preflightId},{"candidate",candidate},{"require_start",true},{"native_tun_startup",true}});
-  if(!preflight.value("ok").toBool()){fail(Error::ConfigurationFailed,preflight.value("error").toString(preflight.value("code").toString("ConfigurationRejected")));return;}
+  if(!preflight.value("ok").toBool()){fail(Error::ConfigurationFailed,describeTunFailure(preflight.value("error").toString(preflight.value("code").toString("ConfigurationRejected"))));return;}
   QString error;
   if(!nativeTunAvailable()){fail(Error::MissingExecutable,QStringLiteral("TUN 启动组件或驱动缺失，请重新安装完整测试包。"));return;}
-  if(!m_tunBroker.launch(&error)){fail(Error::ConfigurationFailed,error);return;}
+  if(!m_tunBroker.launch(&error)){fail(Error::ConfigurationFailed,describeTunFailure(error));return;}
   m_brokerSession=true;
  }
  auto request=QJsonObject{{"control_schema",2},{"op","start_v2"},{"request_id",options.configurationRequestId},
@@ -682,7 +697,16 @@ void RustCoreEngine::startV2(const EngineStartOptions &options){
     {"adapter_guid","4f9ba9f8-81ea-4c7c-bcf5-b9e47e4ba3cc"},{"adapter_name","Swirl Native TUN"}}}};
   const auto result=call(request);
   if(!result.value("ok").toBool()){
-   const auto error=result.value("error").toString("TunStartRejected");
+   const auto rawError=result.value("error").toString("TunStartRejected");
+   const auto error=rawError==QStringLiteral("TunNetworkConflict")
+    ?QStringLiteral("检测到其他活动 VPN 或虚拟网卡（如 Clash / Mihomo TUN）正接管系统默认路由，请先关闭其他代理软件的 TUN 模式后再开启（TunNetworkConflict）")
+    :rawError==QStringLiteral("TunPhysicalNetworkUnavailable")
+    ?QStringLiteral("未检测到可用的物理网卡默认路由，请检查 Wi-Fi 或以太网连接（TunPhysicalNetworkUnavailable）")
+    :rawError==QStringLiteral("TunDnsGuardNotEnforced")
+    ?QStringLiteral("Windows Defender 防火墙未生效本地 DNS 保护规则，请确认系统防火墙服务已开启（TunDnsGuardNotEnforced）")
+    :rawError==QStringLiteral("TunRecoveryRequired")
+    ?QStringLiteral("上次 TUN 会话尚未完成网络恢复，请先点击“恢复网络”（TunRecoveryRequired）")
+    :rawError;
    stop();
    const bool unconfirmed=m_handle||m_brokerSession||m_tunRecoveryRequired;
    if(unconfirmed)m_tunRecoveryRequired=true;

@@ -69,224 +69,6 @@ const QStringList activityDetailKeys={"sources","diagnostics","traffic","connect
 const QStringList activityDetailButtons={"activitySourcesDetails","networkDiagnosticDetails","activityTrafficDetails","activityConnectionsDetails","activityConnectionDetails"};
 const QStringList activityDetailCards={"activitySourcesCard","activityDiagnosticCard","activityTrafficCard","activityConnectionsCard","activityStatusCard"};
 
-void checkActivityWeaveLayers(QQuickWindow *window,QQuickItem *weave,const QString &output,
-    const std::function<void(const QString &,bool)> &check,QJsonArray &samples) {
-    const auto eval=[&](const QString &code){
-        QQmlExpression expression(qmlContext(weave),weave,code);
-        const auto result=expression.evaluate();
-        check("weave-layer-expression: "+code.left(70),!expression.hasError());
-        if(expression.hasError())qWarning()<<expression.error();
-        return result;
-    };
-    const auto find=[&](const QString &name){return activityVisual(window->contentItem(),name);};
-    auto *back=find("cloudKnotBackFlight"),*front=find("cloudKnotFrontFlight"),*rest=find("cloudKnotRest");
-    auto *behind=weave->property("behindCards").value<QQuickItem *>();
-    auto *frontLayer=weave->property("frontLayer").value<QQuickItem *>();
-    auto *target=weave->property("knotTarget").value<QQuickItem *>();
-    auto *sourceFilter=find("activitySourceFilter");
-    check("weave-shares-page-back-front-and-local-rest-layers",back&&front&&rest&&behind&&frontLayer&&target&&sourceFilter
-        &&back->parentItem()==behind&&front->parentItem()==frontLayer&&rest->parentItem()==target);
-    if(!back||!front||!rest||!behind||!frontLayer||!target||!sourceFilter)return;
-    const auto behindItem=[](QQuickItem *lower,QQuickItem *upper){
-        QList<QQuickItem *> a,b;
-        for(auto *item=lower;item;item=item->parentItem())a.prepend(item);
-        for(auto *item=upper;item;item=item->parentItem())b.prepend(item);
-        int i=0;while(i<a.size()&&i<b.size()&&a[i]==b[i])++i;
-        if(i==0||i==a.size()||i==b.size())return false;
-        if(a[i]->z()!=b[i]->z())return a[i]->z()<b[i]->z();
-        const auto siblings=a[i-1]->childItems();
-        return siblings.indexOf(a[i])<siblings.indexOf(b[i]);
-    };
-    check("weave-flight-stacks-behind-real-source-controls",behindItem(back,sourceFilter));
-    const QStringList cardNames={"activityStatusCard","activityTrafficCard","activitySourcesCard","activityDiagnosticCard","activityConnectionsCard"};
-    bool cardLayers=true;
-    for(int i=0;i<cardNames.size();++i){
-        auto *card=find(cardNames[i]),*flight=find("cloudKnotCardFlight-"+QString::number(i));
-        auto *layer=card?card->property("decorationLayer").value<QQuickItem *>():nullptr;
-        auto *body=card?activityVisual(card,"activityCardContent"):nullptr;
-        cardLayers=cardLayers&&card&&flight&&layer&&body&&flight->parentItem()==layer&&layer->parentItem()==card
-            &&behindItem(back,card)&&!layer->isEnabled()&&behindItem(layer,body);
-    }
-    check("weave-all-five-cards-reveal-feathers-below-text-and-controls",cardLayers);
-    const QList<QPointF> corners={QPointF(),QPointF(target->width(),0),QPointF(0,target->height()),QPointF(target->width(),target->height())};
-    bool sameClip=front->clip()&&front->size()==target->size();
-    for(const auto &point:corners)sameClip=sameClip&&QLineF(front->mapToScene(point),target->mapToScene(point)).length()<0.01;
-    check("weave-foreground-clip-follows-live-reserved-knot-rectangle",sameClip);
-    const QStringList keys={"warm","return","crown","forward","heart"};
-    const QList<QPointF> probes={QPointF(),QPointF(1024,0),QPointF(0,1024)};
-    const auto matchingCopies=[&]{
-        bool same=true;
-        for(const auto &key:keys){
-            auto *piece=find("cloudFeather-"+key),*copy=find("cloudFeatherFront-"+key);
-            if(!piece||!copy){same=false;continue;}
-            same=same&&piece->property("sourcePath")==copy->property("sourcePath")
-                &&piece->property("targetPath")==copy->property("targetPath")
-                &&piece->property("morphProgress")==copy->property("morphProgress");
-            for(const auto &point:probes)same=same&&QLineF(piece->mapToScene(point),copy->mapToScene(point)).length()<0.01;
-        }
-        return same;
-    };
-    // Reach the reported obstruction through the actual animation clock, then
-    // freeze that observed frame for deterministic native-render comparisons.
-    QTest::mouseMove(window,QPoint(1,1));activityWait(180);
-    eval("previewAt(0.44,0);retarget()");
-    check("weave-layer-regression-runs-real-flight-clock",QTest::qWaitFor([&]{return weave->property("progress").toDouble()>=0.472;},1500));
-    const double sampledProgress=weave->property("progress").toDouble();
-    check("weave-obstruction-frame-is-intermediate-flight",sampledProgress>=0.472&&sampledProgress<0.55&&weave->property("moving").toBool());
-    eval(QString("previewAt(%1,0)").arg(sampledProgress,0,'g',17));
-    check("weave-front-and-back-copies-share-global-pose",matchingCopies());
-    bool cardPoses=true;
-    for(int i=0;i<cardNames.size();++i)for(const auto &key:keys){
-        auto *piece=find("cloudFeather-"+key),*copy=find("cloudFeatherCard-"+QString::number(i)+"-"+key);
-        cardPoses=cardPoses&&piece&&copy&&piece->parentItem()==back&&piece->acceptedMouseButtons()==Qt::NoButton&&!piece->acceptHoverEvents();
-        if(piece&&copy)for(const auto &point:probes)cardPoses=cardPoses&&QLineF(piece->mapToScene(point),copy->mapToScene(point)).length()<0.01;
-    }
-    check("weave-card-views-share-the-exact-background-feather-pose",cardPoses);
-    window->update();activityWait(80);
-    const QImage withFlight=window->grabWindow();
-    QQmlComponent opacityComponent(qmlEngine(window));
-    opacityComponent.setData(R"(
-        import QtQuick
-        Binding {
-            required property var targetWeave
-            target: targetWeave
-            property: "opacity"
-            value: 0
-            restoreMode: Binding.RestoreBindingOrValue
-        }
-    )",QUrl());
-    std::unique_ptr<QObject> hideFlight(opacityComponent.createWithInitialProperties(
-        {{"targetWeave",QVariant::fromValue(weave)}},qmlContext(window)));
-    check("weave-pixel-reference-hides-only-decorative-opacity",hideFlight!=nullptr);
-    window->update();activityWait(80);
-    const QImage withoutFlight=window->grabWindow();
-    check("weave-control-pixel-comparison-has-real-window-images",!withFlight.isNull()&&!withoutFlight.isNull()
-        &&withFlight.size()==withoutFlight.size());
-    if(!withFlight.isNull()&&!withoutFlight.isNull()&&withFlight.size()==withoutFlight.size()){
-        QJsonArray controls;
-        for(const auto &name:QStringList{"activitySourceFilter","activityTrafficFilter","activitySourcesDetails","activityInternetValue","activityCurrentNode","proxyCapsule"}){
-            auto *control=find(name);
-            check(name+"-present-for-weave-pixel-regression",control!=nullptr);
-            if(!control)continue;
-            QList<QQuickItem *> regions={control};
-            // The toolbar capsule has intentionally transparent rounded corners.
-            // Its real label and status accessory must remain fully unobstructed;
-            // legal artwork visible outside the capsule is not a text overlap.
-            if(name=="proxyCapsule")regions={activityVisual(control,"statusCapsuleLabel"),activityVisual(control,"statusCapsuleAccessory")};
-            for(int regionIndex=0;regionIndex<regions.size();++regionIndex){
-                auto *region=regions[regionIndex];
-                const QString regionName=region?region->objectName():name+"-missing-region-"+QString::number(regionIndex);
-                const bool readable=control->isVisible()&&region&&region->isVisible()&&region->width()>2&&region->height()>2;
-                check(name+"-visible-content-region-"+regionName,readable);
-                if(!readable)continue;
-                const auto local=QRectF(QPointF(),region->size());
-                const auto logical=region->mapRectToScene(name=="proxyCapsule"?local:local.adjusted(1,1,-1,-1));
-                const double sx=double(withFlight.width())/window->width(),sy=double(withFlight.height())/window->height();
-                const QRect pixels=QRectF(logical.x()*sx,logical.y()*sy,logical.width()*sx,logical.height()*sy).toAlignedRect().intersected(withFlight.rect());
-                const auto a=withFlight.copy(pixels).convertToFormat(QImage::Format_ARGB32);
-                const auto b=withoutFlight.copy(pixels).convertToFormat(QImage::Format_ARGB32);
-                // The opaque toolbar protects the complete label rectangle,
-                // including disabled/antialiased glyphs which never equal the
-                // raw ink color. Card labels protect glyphs above their artwork.
-                const bool textRegion=name!="proxyCapsule"&&region->property("text").isValid()&&region->property("color").isValid();
-                const auto ink=region->property("color").value<QColor>().rgba();
-                int changed=0,compared=0;
-                for(int y=0;y<a.height();++y)for(int x=0;x<a.width();++x){
-                    // Transparent space between glyphs now deliberately shows
-                    // artwork. Solid glyph pixels must remain above it.
-                    if(textRegion&&b.pixel(x,y)!=ink)continue;
-                    ++compared;if(a.pixel(x,y)!=b.pixel(x,y))++changed;
-                }
-                check(name+"-foreground-pixels-unchanged-by-passing-feathers-"+regionName,!pixels.isEmpty()&&compared>0&&changed==0);
-                controls.append(QJsonObject{{"control",name},{"region",regionName},{"pixelWidth",pixels.width()},{"pixelHeight",pixels.height()},{"comparedPixels",compared},{"changedPixels",changed}});
-            }
-        }
-        samples.append(QJsonObject{{"kind","weave-control-occlusion"},{"observedProgress",sampledProgress},
-            {"devicePixelRatio",window->devicePixelRatio()},{"controls",controls}});
-        int visibleCardPixels=0,opaqueCardPixels=0,visibleScenePixels=0;
-        for(int y=0;y<withFlight.height();++y)for(int x=0;x<withFlight.width();++x)
-            if(withFlight.pixel(x,y)!=withoutFlight.pixel(x,y))++visibleScenePixels;
-        for(const auto &cardName:cardNames){
-            auto *card=find(cardName);
-            auto *layer=card?card->property("decorationLayer").value<QQuickItem *>():nullptr;
-            if(!layer)continue;
-            const auto logical=layer->mapRectToScene(QRectF(QPointF(),layer->size()));
-            const double sx=double(withFlight.width())/window->width(),sy=double(withFlight.height())/window->height();
-            const QRect pixels=QRectF(logical.x()*sx,logical.y()*sy,logical.width()*sx,logical.height()*sy).toAlignedRect().intersected(withFlight.rect());
-            for(int y=pixels.top();y<=pixels.bottom();++y)for(int x=pixels.left();x<=pixels.right();++x)
-                if(withFlight.pixel(x,y)!=withoutFlight.pixel(x,y)){
-                    ++visibleCardPixels;if(card->property("color").value<QColor>().alpha()==255)++opaqueCardPixels;
-                }
-        }
-        check("weave-flight-remains-visible-on-opaque-card-surfaces",visibleScenePixels>0&&opaqueCardPixels>0);
-        samples.append(QJsonObject{{"kind","weave-window-background"},{"changedPixels",visibleScenePixels},{"cardPixels",visibleCardPixels},{"opaqueCardPixels",opaqueCardPixels}});
-        if(!output.isEmpty()){
-            const auto directory=QFileInfo(output).absolutePath();
-            check("weave-render-evidence-directory-created",QDir().mkpath(directory));
-            check("weave-obstruction-frame-saved",withFlight.save(directory+"/activity-feather-flight.png"));
-            check("weave-control-reference-frame-saved",withoutFlight.save(directory+"/activity-feather-hidden-reference.png"));
-        }
-    }
-    hideFlight.reset();
-    // A temporary transform changes the actual scene origin without competing
-    // with anchors.fill's x/y ownership or replacing any existing transforms.
-    // The copies must remain coincident in window space.
-    QQmlComponent offsetComponent(qmlEngine(window));
-    offsetComponent.setData("import QtQuick; Translate {}",QUrl());
-    const QPointF originalBackPosition=behind->position();
-    const QPointF originalBackOrigin=behind->mapToScene(QPointF());
-    const QPointF offsetBackOrigin=behind->mapToScene(QPointF(17.25,11.5));
-    QQmlListReference backTransforms(behind,"transform");
-    const qsizetype originalTransformCount=backTransforms.count();
-    std::unique_ptr<QObject> offset(offsetComponent.createWithInitialProperties(
-        {{"x",17.25},{"y",11.5}},qmlContext(window)));
-    check("weave-offset-layer-fixture-created",offset!=nullptr);
-    const bool offsetAttached=offset&&backTransforms.canAppend()&&backTransforms.append(offset.get());
-    check("weave-offset-transform-attaches-without-replacing-existing-transforms",offsetAttached&&backTransforms.count()==originalTransformCount+1);
-    if(offsetAttached){
-        eval("updateGeometry(true)");
-        const auto actualOrigin=behind->mapToScene(QPointF());
-        samples.append(QJsonObject{{"kind","weave-offset-origin"},
-            {"originalX",originalBackOrigin.x()},{"originalY",originalBackOrigin.y()},
-            {"expectedX",offsetBackOrigin.x()},{"expectedY",offsetBackOrigin.y()},
-            {"actualX",actualOrigin.x()},{"actualY",actualOrigin.y()},{"transformsBefore",qint64(originalTransformCount)},
-            {"transformsDuring",qint64(backTransforms.count())}});
-        check("weave-back-layer-really-moves-to-distinct-origin",QLineF(actualOrigin,offsetBackOrigin).length()<0.001);
-        check("weave-copies-align-with-distinct-back-layer-origin",matchingCopies());
-        offset.reset();eval("updateGeometry(true)");
-        check("weave-back-layer-original-position-restored",QLineF(behind->position(),originalBackPosition).length()<0.001
-            &&QLineF(behind->mapToScene(QPointF()),originalBackOrigin).length()<0.001&&backTransforms.count()==originalTransformCount);
-    }
-    eval("previewAt(0.999999,0)");
-    QList<QList<QPointF>> before;
-    for(const auto &key:keys){
-        auto *piece=find("cloudFeather-"+key);QList<QPointF> points;
-        if(piece)for(const auto &point:probes)points.append(piece->mapToScene(point));
-        before.append(points);
-    }
-    eval("previewAt(1,0)");
-    bool continuous=!front->isVisible();
-    for(int i=0;i<keys.size();++i){
-        auto *piece=find("cloudFeather-"+keys[i]);
-        continuous=continuous&&piece&&piece->parentItem()==rest&&before[i].size()==probes.size();
-        if(piece&&before[i].size()==probes.size())for(int p=0;p<probes.size();++p)
-            continuous=continuous&&QLineF(before[i][p],piece->mapToScene(probes[p])).length()<0.01;
-    }
-    check("weave-final-frame-reparents-without-geometry-or-scale-jump",continuous);
-    std::function<int(QQuickItem *)> countFeathers=[&](QQuickItem *item){
-        int count=item->inherits("WholeFeatherItem")?1:0;
-        for(auto *child:item->childItems())count+=countFeathers(child);
-        return count;
-    };
-    const int featherCount=countFeathers(window->contentItem());
-    bool bounded=featherCount>=10;
-    for(int cycle=0;cycle<4;++cycle)for(const auto &state:QStringList{"0.12,0","0.472,0","0.98,0","1,0","1,0.5","1,1"}){
-        eval("previewAt("+state+")");
-        bounded=bounded&&countFeathers(window->contentItem())==featherCount;
-    }
-    check("weave-repeated-flight-and-withdrawal-keeps-native-feather-count-bounded",bounded);
-}
-
 int runActivityDetailChecks(QQuickWindow *window,const QString &output) {
     QJsonArray checks,samples,dataSamples;int failures=0;
     const auto check=[&](const QString &name,bool passed){checks.append(QJsonObject{{"name",name},{"passed",passed}});if(!passed)++failures;qInfo()<<"ACTIVITY_DETAIL_CHECK"<<name<<passed;};
@@ -478,126 +260,68 @@ int runActivityDetailChecks(QQuickWindow *window,const QString &output) {
     // A temporary Binding restores the original active binding on destruction;
     // this never changes the system proxy or the controller's network state.
     auto *weave=activityVisual(window->contentItem(),"activityCloudKnotWeave");
-    check("activity-weave-present-for-detail-pause-regression",weave!=nullptr);
+    check("activity-weave-disabled-and-free-at-rest",weave!=nullptr&&!weave->isVisible()&&!weave->property("moving").toBool());
     if(weave){
-        QQmlComponent bindingComponent(qmlEngine(window));
-        bindingComponent.setData(R"(
-            import QtQuick
-            Binding {
-                required property var targetWeave
-                property bool requestedActive: true
-                target: targetWeave
-                property: "active"
-                value: requestedActive
-                restoreMode: Binding.RestoreBindingOrValue
-            }
-        )",QUrl());
-        std::unique_ptr<QObject> activeOverride(bindingComponent.createWithInitialProperties(
-            {{"targetWeave",QVariant::fromValue(weave)}},qmlContext(window)));
-        check("weave-test-override-created-with-binding-restoration",activeOverride!=nullptr);
-        if(activeOverride){
-            checkActivityWeaveLayers(window,weave,output,check,dataSamples);
-            QQmlExpression pose(qmlContext(weave),weave,"previewAt(0.4,0);retarget()");
-            pose.evaluate();
-            check("weave-continues-real-flight-from-controlled-intermediate-phase",!pose.hasError()
-                &&weave->property("moving").toBool()&&weave->property("progress").toDouble()<1);
-            check("weave-pause-case-opens-detail",click(activityDetailButtons[1]));
-            const double pausedProgress=weave->property("progress").toDouble();
-            const double pausedRelease=weave->property("release").toDouble();
-            check("weave-pauses-at-intermediate-phase-on-detail-entry",pausedProgress>0&&pausedProgress<1
-                &&!weave->property("presentationActive").toBool()&&!weave->property("moving").toBool());
-            check("weave-pause-case-reaches-fully-open-detail",settled()&&transition->property("progress").toDouble()==1);
-            activityWait(120);
-            check("fully-transparent-overview-preserves-paused-weave-state",weave->opacity()==0
-                &&qAbs(weave->property("progress").toDouble()-pausedProgress)<0.001
-                &&qAbs(weave->property("release").toDouble()-pausedRelease)<0.001);
-            close();activityWait(100);
-            const double resumedProgress=weave->property("progress").toDouble();
-            check("detail-return-resumes-weaving-from-paused-phase",weave->property("presentationActive").toBool()
-                &&weave->property("moving").toBool()&&resumedProgress>pausedProgress&&resumedProgress<1);
-            check("weave-hidden-state-change-case-opens-detail",click(activityDetailButtons[1])&&settled());
-            activeOverride->setProperty("requestedActive",false);
-            check("proxy-state-change-while-detail-open-settles-latest-inactive-state",weave->property("progress").toDouble()==0
-                &&weave->property("release").toDouble()==1&&!weave->property("moving").toBool());
-            activeOverride->setProperty("requestedActive",true);
-            check("proxy-state-change-while-detail-open-settles-latest-active-state",weave->property("progress").toDouble()==1
-                &&weave->property("release").toDouble()==0&&!weave->property("moving").toBool());
-            close();
-            check("detail-return-keeps-current-completed-knot",weave->property("progress").toDouble()==1
-                &&weave->property("release").toDouble()==0);
-
-            // Exercise real route hiding, not only the detail's opacity fade.
-            // PageHost retains these two routes below its existing cache limit;
-            // leaving a page resets its detail and settles the hidden weave.
-            const auto routeReady=[&](const QString &route){
-                return QTest::qWaitFor([&]{return eval(QStringLiteral(
-                    "AppState.currentPage==='%1' && pageLoader.activeLoader && "
-                    "pageLoader.activeLoader.routeId==='%1' && pageLoader.activeLoader.status===Loader.Ready && "
-                    "pageLoader.item!==null && !pageLoader.pendingGrab && !pageLoader.moving && "
-                    "motionPolicy.activeGrabCount===0 && SwirlTransitionRegistry.activeCount===0").arg(route)).toBool();},2000);
-            };
-            const auto recordRouteState=[&](const char *phase){
-                auto state=QJsonDocument::fromJson(eval(QStringLiteral(
-                    "JSON.stringify({route:AppState.currentPage,activeRoute:pageLoader.activeLoader?"
-                    "pageLoader.activeLoader.routeId:'',loaderStatus:pageLoader.activeLoader?"
-                    "pageLoader.activeLoader.status:-1,pendingGrab:pageLoader.pendingGrab,hostMoving:pageLoader.moving,"
-                    "grabCount:motionPolicy.activeGrabCount,transitionCount:SwirlTransitionRegistry.activeCount,"
-                    "historyIndex:AppState.historyIndex,cachedPages:pageLoader.cachedPageCount,cacheLimit:pageLoader.maximumCachedPages})"
-                )).toString().toUtf8()).object();
-                state.insert("phase",QString::fromLatin1(phase));
-                state.insert("activityVisible",page->isVisible());
-                state.insert("overviewActive",page->property("overviewActive").toBool());
-                state.insert("detailOpened",transition->property("opened").toBool());
-                state.insert("detailMoving",transition->property("moving").toBool());
-                state.insert("detailActive",transition->property("activeDetail").toBool());
-                state.insert("detailProgress",transition->property("progress").toDouble());
-                state.insert("weaveActive",weave->property("active").toBool());
-                state.insert("weaveMoving",weave->property("moving").toBool());
-                state.insert("weaveProgress",weave->property("progress").toDouble());
-                state.insert("weaveRelease",weave->property("release").toDouble());
-                dataSamples.append(state);
-                qInfo().noquote()<<"ACTIVITY_ROUTE_HIDE_STATE"<<QJsonDocument(state).toJson(QJsonDocument::Compact);
-            };
-            const auto detailReset=[&]{return !transition->property("opened").toBool()
-                &&!transition->property("activeDetail").toBool()&&!transition->property("moving").toBool()
-                &&transition->property("progress").toDouble()==0&&!transition->isVisible();};
-            const auto activeKnotSettled=[&]{return weave->property("active").toBool()
-                &&weave->property("progress").toDouble()==1&&weave->property("release").toDouble()==0
-                &&!weave->property("moving").toBool();};
-            pose.evaluate();
-            check("route-hide-starts-real-weave-and-detail",!pose.hasError()&&weave->property("moving").toBool()
-                &&click(activityDetailButtons[1]));
-            activityWait(90);recordRouteState("route-hide-detail-opening");
-            check("route-hide-is-requested-during-detail-expansion",transition->property("moving").toBool()
-                &&transition->property("progress").toDouble()>0&&transition->property("progress").toDouble()<1);
-            eval("AppState.navigate('overview')");
-            check("route-hide-reaches-ready-overview-with-no-transient-owners",routeReady("overview"));
-            recordRouteState("route-hide-activity-hidden");
-            check("route-hide-retires-detail-and-settles-current-knot",!page->isVisible()&&detailReset()&&activeKnotSettled());
-            check("route-hide-retains-activity-within-page-cache-contract",eval(
-                "pageLoader.pages.activity && pageLoader.cachedPageCount<=pageLoader.maximumCachedPages").toBool()
-                &&qvariant_cast<QObject *>(eval("pageLoader.pages.activity.item"))==page);
-            eval("AppState.goBack()");
-            check("route-restore-reaches-ready-activity-with-no-transient-owners",routeReady("activity"));
-            recordRouteState("route-restore-activity-visible");
-            check("route-restore-reuses-clean-cached-activity",qvariant_cast<QObject *>(eval("pageLoader.item"))==page
-                &&activityVisual(window->contentItem(),"activityDetailTransition")==transition
-                &&activityVisual(window->contentItem(),"activityCloudKnotWeave")==weave
-                &&page->isVisible()&&page->isEnabled()&&page->property("overviewActive").toBool()
-                &&detailReset()&&activeKnotSettled()&&eval("AppState.historyIndex").toInt()==historyIndex);
-            check("route-restored-card-opens-detail-again",click(activityDetailButtons[1])&&settled()
-                &&transition->property("opened").toBool()&&transition->property("progress").toDouble()==1
-                &&transition->property("detailKey").toString()==activityDetailKeys[1]);
-            QTest::keyClick(window,Qt::Key_Escape);
-            check("route-restored-detail-escape-releases-all-transient-state",settled()&&detailReset()
-                &&QTest::qWaitFor(activeKnotSettled,1500)
-                &&eval("motionPolicy.activeGrabCount===0 && SwirlTransitionRegistry.activeCount===0").toBool());
-            recordRouteState("route-restore-detail-returned");
-            activeOverride.reset();
-            check("weave-original-proxy-state-binding-restored",weave->property("active").toBool()
-                ==(page->property("proxyOwned").toBool()&&page->property("runtimeHealthy").toBool()));
-            check("weave-restoration-stops-transient-animation",QTest::qWaitFor([&]{return !weave->property("moving").toBool();},1500));
-        }
+        std::function<int(QQuickItem *)> countFeathers=[&](QQuickItem *item){
+            int count=item->inherits("WholeFeatherItem")?1:0;
+            for(auto *child:item->childItems())count+=countFeathers(child);
+            return count;
+        };
+        check("activity-window-creates-no-flying-feather-items",countFeathers(window->contentItem())==0);
+        const auto routeReady=[&](const QString &route){
+            return QTest::qWaitFor([&]{return eval(QStringLiteral(
+                "AppState.currentPage==='%1' && pageLoader.activeLoader && "
+                "pageLoader.activeLoader.routeId==='%1' && pageLoader.activeLoader.status===Loader.Ready && "
+                "pageLoader.item!==null && !pageLoader.pendingGrab && !pageLoader.moving && "
+                "motionPolicy.activeGrabCount===0 && SwirlTransitionRegistry.activeCount===0").arg(route)).toBool();},2000);
+        };
+        const auto recordRouteState=[&](const char *phase){
+            auto state=QJsonDocument::fromJson(eval(QStringLiteral(
+                "JSON.stringify({route:AppState.currentPage,activeRoute:pageLoader.activeLoader?"
+                "pageLoader.activeLoader.routeId:'',loaderStatus:pageLoader.activeLoader?"
+                "pageLoader.activeLoader.status:-1,pendingGrab:pageLoader.pendingGrab,hostMoving:pageLoader.moving,"
+                "grabCount:motionPolicy.activeGrabCount,transitionCount:SwirlTransitionRegistry.activeCount,"
+                "historyIndex:AppState.historyIndex,cachedPages:pageLoader.cachedPageCount,cacheLimit:pageLoader.maximumCachedPages})"
+            )).toString().toUtf8()).object();
+            state.insert("phase",QString::fromLatin1(phase));
+            state.insert("activityVisible",page->isVisible());
+            state.insert("overviewActive",page->property("overviewActive").toBool());
+            state.insert("detailOpened",transition->property("opened").toBool());
+            state.insert("detailMoving",transition->property("moving").toBool());
+            state.insert("detailActive",transition->property("activeDetail").toBool());
+            state.insert("detailProgress",transition->property("progress").toDouble());
+            dataSamples.append(state);
+            qInfo().noquote()<<"ACTIVITY_ROUTE_HIDE_STATE"<<QJsonDocument(state).toJson(QJsonDocument::Compact);
+        };
+        const auto detailReset=[&]{return !transition->property("opened").toBool()
+            &&!transition->property("activeDetail").toBool()&&!transition->property("moving").toBool()
+            &&transition->property("progress").toDouble()==0&&!transition->isVisible();};
+        check("route-hide-starts-detail",click(activityDetailButtons[1]));
+        activityWait(90);recordRouteState("route-hide-detail-opening");
+        check("route-hide-is-requested-during-detail-expansion",transition->property("moving").toBool()
+            &&transition->property("progress").toDouble()>0&&transition->property("progress").toDouble()<1);
+        eval("AppState.navigate('overview')");
+        check("route-hide-reaches-ready-overview-with-no-transient-owners",routeReady("overview"));
+        recordRouteState("route-hide-activity-hidden");
+        check("route-hide-retires-detail-cleanly",!page->isVisible()&&detailReset());
+        check("route-hide-retains-activity-within-page-cache-contract",eval(
+            "pageLoader.pages.activity && pageLoader.cachedPageCount<=pageLoader.maximumCachedPages").toBool()
+            &&qvariant_cast<QObject *>(eval("pageLoader.pages.activity.item"))==page);
+        eval("AppState.goBack()");
+        check("route-restore-reaches-ready-activity-with-no-transient-owners",routeReady("activity"));
+        recordRouteState("route-restore-activity-visible");
+        check("route-restore-reuses-clean-cached-activity",qvariant_cast<QObject *>(eval("pageLoader.item"))==page
+            &&activityVisual(window->contentItem(),"activityDetailTransition")==transition
+            &&activityVisual(window->contentItem(),"activityCloudKnotWeave")==weave
+            &&page->isVisible()&&page->isEnabled()&&page->property("overviewActive").toBool()
+            &&detailReset()&&eval("AppState.historyIndex").toInt()==historyIndex);
+        check("route-restored-card-opens-detail-again",click(activityDetailButtons[1])&&settled()
+            &&transition->property("opened").toBool()&&transition->property("progress").toDouble()==1
+            &&transition->property("detailKey").toString()==activityDetailKeys[1]);
+        QTest::keyClick(window,Qt::Key_Escape);
+        check("route-restored-detail-escape-releases-all-transient-state",settled()&&detailReset()
+            &&eval("motionPolicy.activeGrabCount===0 && SwirlTransitionRegistry.activeCount===0").toBool());
+        recordRouteState("route-restore-detail-returned");
     }
     auto *controller=qobject_cast<EngineController *>(qmlContext(window)->contextProperty("engineController").value<QObject *>());
     check("real-telemetry-model-present",controller!=nullptr);

@@ -111,71 +111,21 @@ int runApecGlassChecks(QQuickWindow *window,const QString &output) {
         }
     }
     check("floating-shadow-is-present-exclusively-outside-pane",shadowPixels>100 && interiorShadowPixels==0);
-    check("wing-decoration-spans-workspace",decoration && decoration->width()==scene->width() && decoration->height()==scene->height());
-    auto *footprint=scene?scene->findChild<QQuickItem *>("apecWingFootprint"):nullptr;
-    auto *wingVisual=scene?scene->findChild<QQuickItem *>("apecWingVisual"):nullptr;
-    auto *echo=scene?scene->findChild<QQuickItem *>("workspaceWingEcho"):nullptr;
-    check("flat-wing-vector-loaded",footprint && wingVisual && findVisual(scene,"apecFlatWingPaths"));
+    check("production-wings-disabled-by-default",decoration && !eval("appSceneBackdrop.wingsEnabled").toBool() && !eval("appSceneBackdrop.presenting").toBool() && !decoration->isVisible());
     for(const QSize size:{QSize(760,672),QSize(914,672),QSize(1100,760)}) {
         window->resize(size);QTest::qWait(50);
-        // The accepted whole-feather composition has two corner wings. Keep
-        // both master aspect ratios and their live workspace anchors; the
-        // retired single diagonal wing must not be restored to satisfy a test.
-        check("main-and-echo-wings-retain-aspect-and-responsive-corner-anchors",footprint && echo
-            && footprint->width()>=qMin(scene->width()*.40,eval("Theme.dp(280)").toDouble())-0.1
-            && footprint->width()<=scene->width()*.40+0.1
-            && footprint->width()<=scene->height()*.65+0.1
-            && qAbs(footprint->height()/footprint->width()-580.0/880)<0.001
-            && qAbs(footprint->x()+eval("Theme.dp(8)").toDouble())<0.1
-            && qAbs(footprint->y()+footprint->height()-scene->height()-eval("Theme.dp(4)").toDouble())<0.1
-            && qAbs(echo->width()-qMin(eval("Theme.dp(260)").toDouble(),scene->width()*.27))<0.1
-            && qAbs(echo->height()/echo->width()-130.0/540)<0.001
-            && qAbs(echo->x()+echo->width()-scene->width()-eval("Theme.dp(2)").toDouble())<0.1
-            && qAbs(echo->y())<0.1);
         const auto withGlass=window->grabWindow();
         if(productionSurface)productionSurface->setVisible(false);
         QTest::qWait(35);const auto withoutGlass=window->grabWindow();
         if(productionSurface)productionSurface->setVisible(true);
         QTest::qWait(35);
-        check("production-wing-and-foreground-are-pixel-identical-through-pane",clearInterior(withGlass,withoutGlass,productionGlass,window->contentItem()));
+        check("production-foreground-is-pixel-identical-through-pane",clearInterior(withGlass,withoutGlass,productionGlass,window->contentItem()));
     }
     check("sidebar-retains-floating-inset-size-and-shared-squircle-contour",eval("sidebar.glassSurface.x===Theme.shellInset && sidebar.glassSurface.y===Theme.shellInset && sidebar.glassSurface.width===sidebar.width-2*Theme.shellInset && sidebar.glassSurface.height===sidebar.height-2*Theme.shellInset && sidebar.glassSurface.radius===Theme.sidebarRadius && Theme.sidebarRadius===Theme.shapeCorner && Theme.windowRadius===Theme.dp(14) && Theme.cardRadius===Theme.shapeCorner && Theme.shapeCorner===Theme.dp(28)").toBool());
     check("neutral-light-canvas-and-card-palette",eval("Theme.canvas.toString()==='#f7f7f7' && Theme.surface.toString()==='#ffffff' && Theme.border.toString()==='#e0e0e3'").toBool());
-    if(decoration){
-        auto decorated=grab(scene);
-        decoration->setVisible(false);QTest::qWait(35);auto plain=grab(scene);
-        qint64 rightSideChanges=0;
-        if(!decorated.isNull() && decorated.size()==plain.size())
-            for(int y=0;y<plain.height();++y)for(int x=plain.width()/2;x<plain.width();++x)
-                if(decorated.pixelColor(x,y)!=plain.pixelColor(x,y))++rightSideChanges;
-        check("wing-decoration-reaches-uncovered-right-workspace",rightSideChanges>100);
-        const auto withoutWing=window->grabWindow();
-        decoration->setVisible(true);QTest::qWait(35);
-        const auto withWing=window->grabWindow();
-        for(const auto *name:{"activityStatusCard","activityTrafficCard","activitySourcesCard"}) {
-            auto *card=window->findChild<QQuickItem *>(name);
-            check("production-opaque-card-found",card!=nullptr);
-            if(card){
-                const auto dpr=window->devicePixelRatio();
-                const auto origin=card->mapToScene(QPointF(16,16))*dpr;
-                const QRect interior(qRound(origin.x()),qRound(origin.y()),qRound((card->width()-32)*dpr),qRound((card->height()-32)*dpr));
-                check("production-card-pixels-independent-of-wing",!withoutWing.isNull() && !withWing.isNull()
-                    && withoutWing.copy(interior)==withWing.copy(interior));
-            }
-        }
-        decoration->setVisible(false);QTest::qWait(35);
-        QQmlComponent cardComponent(qmlEngine(window));
-        cardComponent.setData("import QtQuick; import SwirlQuick; SwirlGlassPanel {width:240;height:160}",QUrl("qrc:/qt/qml/SwirlQuick/WingCardFixture.qml"));
-        std::unique_ptr<QObject> cardOwner(cardComponent.create(qmlContext(window)));
-        auto *card=qobject_cast<QQuickItem *>(cardOwner.get());
-        if(card){
-            card->setParentItem(scene);
-            card->setPosition(QPointF(footprint->x()+footprint->width()/2-120,scene->height()-170));
-            const auto before=grab(card);
-            decoration->setVisible(true);QTest::qWait(35);const auto after=grab(card);
-            check("opaque-card-occludes-workspace-wings",!before.isNull() && before==after && after.pixelColor(after.width()/2,after.height()/2).alpha()==255);
-        }else check("opaque-card-fixture",false);
-        decoration->setVisible(true);
+    for(const auto *name:{"activityStatusCard","activityTrafficCard","activitySourcesCard"}) {
+        auto *card=window->findChild<QQuickItem *>(name);
+        check("production-opaque-card-found",card!=nullptr);
     }
     QQmlComponent component(qmlEngine(window));
     component.setData(R"QML(
@@ -290,7 +240,7 @@ Item {
     }
     eval("Theme.mode='Light';Theme.transparency=true;Theme.reduceMotion=false;Theme.followSystemMotion=false");
     QQmlComponent entryComponent(qmlEngine(window));
-    entryComponent.setData("import QtQuick; import SwirlQuick; SwirlWorkspaceBackdrop {width:914;height:672;visible:false;glassSampled:true}",QUrl("qrc:/qt/qml/SwirlQuick/NativeWingEntryFixture.qml"));
+    entryComponent.setData("import QtQuick; import SwirlQuick; SwirlWorkspaceBackdrop {width:914;height:672;visible:false;glassSampled:true;wingsEnabled:true}",QUrl("qrc:/qt/qml/SwirlQuick/NativeWingEntryFixture.qml"));
     std::unique_ptr<QObject> entryOwner(entryComponent.createWithInitialProperties({{"targetWindow",QVariant::fromValue(window)}},qmlContext(window)));
     auto *entry=qobject_cast<QQuickItem *>(entryOwner.get());
     check("native-opening-fixture-loaded",entry!=nullptr);
