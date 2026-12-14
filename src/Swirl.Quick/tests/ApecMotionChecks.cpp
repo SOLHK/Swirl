@@ -486,11 +486,13 @@ SwirlPageHost {
 import QtQuick
 import SwirlQuick
 Item {
-    width: 320; height: 80
+    width: 320; height: 124
     property alias sw: sw
     property alias tabs: tabs
+    property alias slider: slider
     SwirlToggle { id: sw; checked: false }
     SwirlSegmentedControl { id: tabs; y: 36; options: ["A", "B", "C"]; currentIndex: 0 }
+    SwirlSlider { id: slider; y: 76; from: 0; to: 100; value: 25 }
 }
 )QML", QUrl("qrc:/qt/qml/SwirlQuick/LiquidGlassControlsFixture.qml"));
         std::unique_ptr<QObject> controlsOwner(glassControlsComponent.create(qmlContext(window)));
@@ -499,13 +501,13 @@ Item {
         if (controls) {
             controls->setParentItem(window->contentItem());
             qmlEngine(window)->rootContext()->setContextProperty("lgFixture", controls);
-            eval("Theme.reduceMotion=false;lgFixture.sw.checked=true;lgFixture.tabs.currentIndex=2");
+            eval("Theme.reduceMotion=false;lgFixture.sw.checked=true;lgFixture.tabs.currentIndex=2;lgFixture.slider.value=75");
             wait(25);
             const bool settledControls = QTest::qWaitFor([&] {
-                return eval("Math.abs(lgFixture.tabs.currentIndex - 2) === 0").toBool();
+                return eval("Math.abs(lgFixture.tabs.currentIndex - 2) === 0 && lgFixture.slider.value === 75").toBool();
             }, 1500);
-            wait(320);
-            check("liquid-glass-spring-controls-converge-at-rest", settledControls && eval("lgFixture.sw.checked && lgFixture.tabs.currentIndex===2").toBool());
+            wait(340);
+            check("liquid-glass-spring-controls-converge-at-rest", settledControls && eval("lgFixture.sw.checked && lgFixture.tabs.currentIndex===2 && lgFixture.slider.value===75").toBool());
             qmlEngine(window)->rootContext()->setContextProperty("lgFixture", static_cast<QObject *>(nullptr));
         }
     }

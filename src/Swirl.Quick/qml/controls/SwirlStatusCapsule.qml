@@ -33,16 +33,19 @@ SwirlToolbarButton {
                     width: Theme.dp(6); height: width; radius: width / 2
                     color: control.tone === "success" ? Theme.successText
                         : control.tone === "warning" ? Theme.orange : Theme.muted
-                    opacity: control.activityPhase === "pending" ? 0.55 : 1
-                    Behavior on color { enabled: !SwirlMotion.reduced; ColorAnimation { duration: SwirlMotion.hoverDuration } }
+                    opacity: control.activityPhase === "pending" ? 0.58 : 1
+                    Behavior on color { enabled: !SwirlMotion.reduced; ColorAnimation { duration: SwirlMotion.switchDuration } }
+                    Behavior on opacity { enabled: !SwirlMotion.reduced; NumberAnimation { duration: SwirlMotion.statusDuration } }
                 }
                 Rectangle {
                     anchors.centerIn: parent
                     width: Theme.dp(11); height: width; radius: width / 2
-                    visible: control.tone === "success" || control.tone === "warning"
+                    visible: opacity > 0.01
+                    opacity: (control.tone === "success" || control.tone === "warning" || control.activityPhase === "pending") ? 1 : 0
                     color: "transparent"
                     border.width: 1 / Screen.devicePixelRatio
-                    border.color: Theme.withAlpha(dotIndicator.color, Theme.dark ? 0.32 : 0.26)
+                    border.color: Theme.withAlpha(dotIndicator.color, Theme.dark ? 0.34 : 0.28)
+                    Behavior on opacity { enabled: !SwirlMotion.reduced; NumberAnimation { duration: SwirlMotion.statusDuration } }
                     Accessible.ignored: true
                 }
             }

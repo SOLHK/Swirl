@@ -17,11 +17,27 @@ Item {
     signal activated(int index, string value)
     implicitHeight:Theme.statusHeight; implicitWidth:Theme.dp(295)
     Rectangle {
+        id: trackWell
         anchors.fill: parent
         radius: control.rounded ? Theme.pillRadius(height) : Theme.segmentedRadius
         color: Theme.buttonBase
         border.width: Theme.increaseContrast ? Theme.borderWidth : 1 / Screen.devicePixelRatio
-        border.color: Theme.increaseContrast ? Theme.text : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", Theme.dark ? 0.08 : 0.05)
+        border.color: Theme.increaseContrast ? Theme.text : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", Theme.dark ? 0.10 : 0.06)
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 1 / Screen.devicePixelRatio
+            height: Math.max(0, trackWell.height * 0.42)
+            radius: Math.max(0, trackWell.radius - 1 / Screen.devicePixelRatio)
+            visible: !Theme.increaseContrast
+            opacity: Theme.dark ? 0.08 : 0.16
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#28000000" }
+                GradientStop { position: 1.0; color: "#00000000" }
+            }
+            Accessible.ignored: true
+        }
     }
     Rectangle {
         id: lensPill
@@ -31,28 +47,28 @@ Item {
         y: Theme.dp(2)
         width: control.segmentWidth(control.currentIndex)
         height: control.height - Theme.dp(4)
-        scale: 1 + 0.025 * travelAmount
+        scale: 1 + 0.022 * travelAmount
         radius: control.rounded ? Theme.pillRadius(height) : Theme.segmentedSelectedRadius
         readonly property color baseFill: control.accentSelection ? Theme.primaryButton : Theme.segmentSelected
         color: Theme.withAlpha(baseFill, 1 - 0.16 * travelAmount)
         opacity: control.enabled ? 1 : 0.45
         border.width: Theme.increaseContrast ? Theme.borderWidth : 1 / Screen.devicePixelRatio
         border.color: Theme.increaseContrast ? Theme.controlBorder
-            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.16 : 0.08) + 0.18 * travelAmount)
+            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.18 : 0.085) + 0.20 * travelAmount)
         Behavior on selectionPosition {
             enabled: !SwirlMotion.reduced
-            SpringAnimation { spring: 5.0; damping: 0.40; mass: 0.25; epsilon: 0.0008 }
+            SpringAnimation { spring: 5.2; damping: 0.46; mass: 0.24; epsilon: 0.0008 }
         }
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1 / Screen.devicePixelRatio
-            radius: Math.max(0, parent.radius - 1 / Screen.devicePixelRatio)
+            radius: Math.max(0, lensPill.radius - 1 / Screen.devicePixelRatio)
             visible: !Theme.increaseContrast && !control.accentSelection
-            opacity: (Theme.dark ? 0.14 : 0.55) + 0.25 * lensPill.travelAmount
+            opacity: (Theme.dark ? 0.16 : 0.58) + 0.26 * lensPill.travelAmount
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#80FFFFFF" }
-                GradientStop { position: 0.55; color: "#00FFFFFF" }
-                GradientStop { position: 1.0; color: "#10000000" }
+                GradientStop { position: 0.0; color: "#8CFFFFFF" }
+                GradientStop { position: 0.52; color: "#00FFFFFF" }
+                GradientStop { position: 1.0; color: "#12000000" }
             }
             Accessible.ignored: true
         }

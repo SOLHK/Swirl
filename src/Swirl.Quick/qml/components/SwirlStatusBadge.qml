@@ -19,6 +19,21 @@ Rectangle {
         : tone === "warning" ? Theme.withAlpha(Theme.warningText, Theme.dark ? 0.28 : 0.18)
         : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", Theme.dark ? 0.10 : 0.06)
     color: tone === "success" ? Theme.successSurface : tone === "warning" ? Theme.warningSurface : tone === "accent" ? Theme.selected : Theme.buttonBase
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 1 / Screen.devicePixelRatio
+        height: Math.max(0, parent.height * 0.48)
+        radius: Math.max(0, badge.radius - 1 / Screen.devicePixelRatio)
+        visible: !Theme.increaseContrast
+        opacity: Theme.dark ? 0.08 : 0.45
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#78FFFFFF" }
+            GradientStop { position: 1.0; color: "#00FFFFFF" }
+        }
+        Accessible.ignored: true
+    }
     SwirlText {
         id: caption
         anchors.centerIn: parent

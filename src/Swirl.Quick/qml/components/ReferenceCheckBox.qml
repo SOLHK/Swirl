@@ -38,16 +38,34 @@ CheckBox {
     Component.onCompleted:{motionInitialized=true;finishMotion()}
     ColorAnimation {id:colorTravel;target:control;property:"shownColor";duration:SwirlMotion.switchDuration}
     NumberAnimation {id:markFade;target:control;property:"markOpacity";duration:SwirlMotion.releaseDuration}
-    NumberAnimation {id:markTravel;target:control;property:"markScale";duration:SwirlMotion.switchDuration;easing.type:Easing.OutCubic}
+    NumberAnimation {id:markTravel;target:control;property:"markScale";duration:SwirlMotion.switchDuration;easing.type:Easing.OutBack;easing.overshoot:1.15}
     readonly property Item ownedInteractionMotion: SwirlInteractionMotion {id:contact;parent:control;hovered:control.hovered;pressed:control.down;focused:control.visualFocus;controlEnabled:control.enabled}
     indicator: Rectangle {
+        id: boxIndicator
         x: 0; y: (control.height - height) / 2
         width: Theme.dp(16); height: width; radius: Theme.dp(4)
         color: control.shownColor
-        border.width: control.checked ? 0 : Theme.borderWidth
-        border.color: Theme.controlBorder
+        border.width: Theme.increaseContrast ? (control.checked ? 0 : Theme.borderWidth) : 1 / Screen.devicePixelRatio
+        border.color: Theme.increaseContrast ? Theme.controlBorder
+            : control.checked ? Theme.withAlpha("#FFFFFF", Theme.dark ? 0.24 : 0.34)
+            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.18 : 0.14) + 0.10 * contact.hover)
         opacity: control.enabled ? 1 : Theme.disabledOpacity
         scale: 1-(1-SwirlMotion.pressScale)*contact.contact
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 1 / Screen.devicePixelRatio
+            height: Math.max(0, boxIndicator.height * 0.48)
+            radius: Math.max(0, boxIndicator.radius - 1 / Screen.devicePixelRatio)
+            visible: !Theme.increaseContrast
+            opacity: control.checked ? 0.26 : (Theme.dark ? 0.08 + 0.06 * contact.hover : 0.42 + 0.18 * contact.hover)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#88FFFFFF" }
+                GradientStop { position: 1.0; color: "#00FFFFFF" }
+            }
+            Accessible.ignored: true
+        }
         SwirlIcon {
             anchors.centerIn: parent; size: Theme.dp(12)
             name: "checkmark"

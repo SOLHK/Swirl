@@ -57,10 +57,23 @@ Item {
   y:selectionMotion.position.y
   color:sidebar.selectedEntry && sidebar.selectedEntry.down?Theme.navigationPressed:Theme.navigationSelected
   border.width:Theme.increaseContrast?Theme.borderWidth:1/Screen.devicePixelRatio
-  border.color:Theme.increaseContrast?Theme.text:Theme.withAlpha(Theme.dark?"#FFFFFF":"#000000",Theme.dark?0.12:0.06)
+  border.color:Theme.increaseContrast?Theme.text:Theme.withAlpha(Theme.dark?"#FFFFFF":"#000000",Theme.dark?0.15:0.07)
   scale:sidebar.selectedEntry && sidebar.selectedEntry.down?SwirlMotion.pressScale:1
   Behavior on scale {enabled:!SwirlMotion.reduced;NumberAnimation {duration:SwirlMotion.releaseDuration;easing.type:Easing.OutCubic}}
   Behavior on color {enabled:!SwirlMotion.reduced;ColorAnimation {duration:SwirlMotion.pressDuration}}
+  Rectangle {
+   anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top
+   anchors.margins:1/Screen.devicePixelRatio
+   height:Math.max(0,parent.height*0.48)
+   radius:Math.max(0,selection.radius-1/Screen.devicePixelRatio)
+   visible:!Theme.increaseContrast
+   opacity:Theme.dark?0.10:0.48
+   gradient:Gradient {
+    GradientStop { position:0.0; color:"#80FFFFFF" }
+    GradientStop { position:1.0; color:"#00FFFFFF" }
+   }
+   Accessible.ignored:true
+  }
  }
  property bool compactByWindow:false
  readonly property bool effectivelyCollapsed:AppState.sidebarCollapsed || compactByWindow

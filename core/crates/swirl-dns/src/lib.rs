@@ -134,7 +134,7 @@ impl Resolver {
             self.check_configured_endpoints()?;
             let started = Instant::now();
             let resolution = timeout(
-                Duration::from_secs(6),
+                Duration::from_secs(8),
                 dot::resolve_with_transport(&self.tls_servers, host, self.query_family, transport),
             )
             .await
@@ -182,7 +182,7 @@ impl Resolver {
                 gate
             }
         };
-        let mut completed = timeout(Duration::from_secs(6), gate.clone().lock_owned())
+        let mut completed = timeout(Duration::from_secs(8), gate.clone().lock_owned())
             .await
             .map_err(|_| "DnsBusy")?;
         if let Some(answer) = completed.as_ref() {
@@ -449,7 +449,12 @@ impl Resolver {
                         dot::resolve(&self.tls_servers, host, self.query_family).await
                     }
                 };
-                let answer = timeout(Duration::from_secs(3), resolution)
+                let budget = if self.tls_servers.is_empty() {
+                    Duration::from_secs(3)
+                } else {
+                    Duration::from_millis(4500)
+                };
+                let answer = timeout(budget, resolution)
                     .await
                     .unwrap_or(Err("DnsTimeout"))
                     .map_err(|error| self.remember_failure(key.clone(), error))?;

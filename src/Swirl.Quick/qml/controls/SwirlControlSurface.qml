@@ -43,20 +43,36 @@ Rectangle {
         visible: !surface.transientFill && !surface.field && !Theme.increaseContrast
         border.width: 1 / Screen.devicePixelRatio
         border.color: surface.primary
-            ? Theme.withAlpha("#FFFFFF", (Theme.dark ? 0.20 : 0.28) + 0.14 * feedback.hover)
-            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.10 : 0.065) + 0.07 * feedback.hover + 0.05 * Math.min(1, feedback.contact))
+            ? Theme.withAlpha("#FFFFFF", (Theme.dark ? 0.22 : 0.30) + 0.16 * feedback.hover + 0.10 * Math.min(1, feedback.contact))
+            : Theme.withAlpha(Theme.dark ? "#FFFFFF" : "#000000", (Theme.dark ? 0.11 : 0.068) + 0.08 * feedback.hover + 0.06 * Math.min(1, feedback.contact))
         Accessible.ignored: true
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 1 / Screen.devicePixelRatio
-            height: Math.max(0, parent.height * 0.48)
+            height: Math.max(0, parent.height * 0.50)
             radius: Math.max(0, surface.radius - 1 / Screen.devicePixelRatio)
-            opacity: surface.primary ? (0.16 + 0.10 * feedback.hover) : (Theme.dark ? 0.06 + 0.06 * feedback.hover : 0.42 + 0.22 * feedback.hover)
+            opacity: surface.primary
+                ? (0.18 + 0.12 * feedback.hover + 0.06 * Math.min(1, feedback.contact))
+                : (Theme.dark ? 0.07 + 0.07 * feedback.hover + 0.04 * Math.min(1, feedback.contact) : 0.46 + 0.24 * feedback.hover + 0.12 * Math.min(1, feedback.contact))
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#78FFFFFF" }
+                GradientStop { position: 0.0; color: "#88FFFFFF" }
                 GradientStop { position: 1.0; color: "#00FFFFFF" }
+            }
+            Accessible.ignored: true
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 1 / Screen.devicePixelRatio
+            height: Math.max(0, parent.height * 0.34)
+            radius: Math.max(0, surface.radius - 1 / Screen.devicePixelRatio)
+            opacity: surface.primary ? (0.10 + 0.06 * feedback.hover) : (Theme.dark ? 0.16 : 0.10 + 0.05 * feedback.hover)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#00000000" }
+                GradientStop { position: 1.0; color: Theme.dark ? "#24FFFFFF" : "#18000000" }
             }
             Accessible.ignored: true
         }

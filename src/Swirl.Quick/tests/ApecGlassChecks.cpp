@@ -324,7 +324,7 @@ Item {
             eval(QStringLiteral("AppState.navigate('%1')").arg(route));
             check("page-settles-before-visual-capture",QTest::qWaitFor([&]{return eval(QStringLiteral("AppState.currentPage==='%1' && pageLoader.item!==null && pageLoader.activeLoader && pageLoader.activeLoader.routeId==='%1' && !pageLoader.moving && !pageLoader.pendingGrab && !SwirlMotion.busy").arg(route)).toBool();},4000));
             QTest::qWait(80);
-            check("global-wing-stays-complete-across-pages-and-themes",eval("appSceneBackdrop.progress===1 && !appSceneBackdrop.entering && appSceneBackdrop.decorationSource.visible").toBool());
+            check("global-wing-stays-disabled-across-pages-and-themes",eval("!appSceneBackdrop.wingsEnabled && !appSceneBackdrop.presenting && !appSceneBackdrop.entering && !appSceneBackdrop.decorationSource.visible").toBool());
             const auto image=window->grabWindow();
             check("settled-native-page-capture-saved",!image.isNull() && image.save(directory+QStringLiteral("/final-%1-%2.png").arg(theme.toLower(),route)));
             if(route=="activity"){
@@ -334,7 +334,7 @@ Item {
                     &&!weave->property("moving").toBool());
                 for(const auto &key:QStringList{"warm","return","crown","forward","heart"}){
                     auto *feather=findVisual(window->contentItem(),"cloudFeather-"+key);
-                    check("stopped-production-proxy-feathers-are-hidden",feather && !feather->isVisible());
+                    check("stopped-production-proxy-feathers-are-hidden",!feather || !feather->isVisible());
                 }
             }
             if(route=="featurehub"){

@@ -1032,9 +1032,16 @@ void EngineController::setSystemProxy(bool enabled) {
             failSystemProxyRequest(error.isEmpty()?QStringLiteral("内核会话已变化，未使用旧端口检查结果接管系统代理。"):error);return;
         }
         if(now.probeRequestTag!=tag||now.nodeBusy||now.requestState==ProxyEngine::RequestState::InProgress||now.requestState==ProxyEngine::RequestState::NotTested)return;
+        const bool structuralProbeFailure = now.probeFailureCode == QStringLiteral("DefaultUnconfigured")
+            || now.probeFailureCode == QStringLiteral("MissingTarget")
+            || now.probeFailureCode == QStringLiteral("PolicyUnavailable")
+            || now.probeFailureCode == QStringLiteral("DirectModeDisabled")
+            || now.probeFailureCode == QStringLiteral("ProbeUrlInvalid");
         if(now.requestState!=ProxyEngine::RequestState::Succeeded
            &&!*retriedAlternate
-           &&now.probeFailureCode==QStringLiteral("UrlTestStatus")
+           &&!now.probeFailureCode.isEmpty()
+           &&!structuralProbeFailure
+           &&now.nodeHealth!=ProxyEngine::NodeHealth::Unavailable
            &&m_proxyProbeUrl==QUrl(QStringLiteral("https://cp.cloudflare.com/generate_204"))){
             *retriedAlternate=true;
             timer->start(8000);

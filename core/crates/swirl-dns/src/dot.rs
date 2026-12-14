@@ -1,6 +1,6 @@
 //! Strict encrypted DNS. Explicit IP bootstrap and separate authentication name
 //! prevent implicit OS bootstrap and plaintext fallback. DoT reuses one stream;
-//! explicit DoH uses bounded HTTP/1.1 POST exchanges, without a connection pool.
+//! explicit DoH reuses one bounded HTTP/1.1 session per lookup without a global pool.
 #[path = "doh.rs"]
 mod doh;
 use crate::wire::{self, Answer, MAX_PACKET, Resolution, Response};
@@ -106,7 +106,7 @@ pub(super) async fn resolve_with_transport(
     let mut error = "DnsNoServers";
     for server in servers {
         match timeout(
-            Duration::from_millis(2800),
+            Duration::from_millis(3600),
             lookup_with_transport(server, host, query_family, transport),
         )
         .await
@@ -127,10 +127,10 @@ pub(super) async fn resolve(
 ) -> Result<Resolution> {
     let mut error = "DnsNoServers";
     for server in servers {
-        // Resolver also owns a total three-second execution budget. All TLS and
-        // A/AAAA/CNAME HTTP exchanges share this endpoint deadline.
+        // Resolver owns an outer execution budget so each configured server can
+        // complete or fail over cleanly across A/AAAA/CNAME exchanges.
         let result = timeout(
-            Duration::from_millis(1400),
+            Duration::from_millis(2000),
             lookup(server, host, query_family),
         )
         .await
