@@ -5,6 +5,7 @@ on:
   pull_request:
     branches: [test]
     types: [labeled]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,13 +16,13 @@ concurrency:
 
 jobs:
   qt612-runtime-comparison:
-    if: ${{ github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'qa-qt612-runtime-patch' && github.repository == 'SOLHK/Swirl' && github.event.pull_request.number == 62 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/subscription-tun-0245-20261115' && github.base_ref == 'test' }}
+    if: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'qa-qt612-runtime-patch' && github.repository == 'SOLHK/Swirl' && github.event.pull_request.number == 62 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/subscription-tun-0245-20261115' && github.base_ref == 'test') || (github.event_name == 'workflow_dispatch' && github.repository == 'SOLHK/Swirl' && github.ref == 'refs/heads/test') }}
     runs-on: windows-2022
     timeout-minutes: 60
     env:
       SWIRL_QT612_RUNTIME_PATCH: '1'
       SWIRL_DIAGNOSTIC_PR: '62'
-      SWIRL_EXECUTING_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      SWIRL_EXECUTING_PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
     steps:
       - name: Checkout the exact PR merge source
@@ -119,4 +120,4 @@ jobs:
           name: Swirl-Qt612-Isolated-Runtime-Patch-Diagnosis
           path: build-evidence/qt612-runtime-patch/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90

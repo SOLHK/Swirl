@@ -267,7 +267,10 @@ def source_identity(repo, source_sha, head_sha):
                                        text=True, timeout=15).strip()
     require(git("rev-parse", "HEAD") == source_sha, "CheckoutIdentityMismatch")
     parents = git("show", "-s", "--format=%P", "HEAD").split()
-    require(len(parents) == 2 and parents[1] == head_sha, "PrMergeParentIdentityMismatch")
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        require(source_sha == head_sha, "DispatchHeadIdentityMismatch")
+    else:
+        require(len(parents) == 2 and parents[1] == head_sha, "PrMergeParentIdentityMismatch")
     files = {}
     for name in SOURCE_INPUTS:
         path = plain_path(repo / name, root=repo)
@@ -280,6 +283,15 @@ def source_identity(repo, source_sha, head_sha):
 
 def admit(repo, source_sha, head_sha):
     require(os.name == "nt" and struct.calcsize("P") == 8, "WindowsX64Required")
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        expected = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                    "GITHUB_REPOSITORY": "SOLHK/Swirl", "GITHUB_REF": "refs/heads/test",
+                    "SWIRL_QT612_RUNTIME_PATCH": "1",
+                    "SWIRL_EXECUTING_PR_HEAD": head_sha, "GITHUB_SHA": source_sha,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch"}
+        require(all(os.environ.get(k) == v for k, v in expected.items()) and source_sha == head_sha,
+                "HostedDiagnosticAdmissionRejected")
+        return source_identity(repo, source_sha, head_sha)
     expected = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
                 "GITHUB_REPOSITORY": "SOLHK/Swirl", "GITHUB_BASE_REF": "test",
                 "GITHUB_HEAD_REF": "work/subscription-tun-0245-20261115",
@@ -312,7 +324,7 @@ def tool_environment():
         "VSINSTALLDIR", "VCINSTALLDIR", "VISUALSTUDIOVERSION", "WINDOWSSDKDIR",
         "WINDOWSSDKVERSION", "WINDOWSSDKBINPATH", "WINDOWSSDKVERBINPATH", "UNIVERSALCRTSDKDIR",
         "UCRTVERSION", "VSCMD_ARG_HOST_ARCH", "VSCMD_ARG_TGT_ARCH",
-        "GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "GITHUB_REPOSITORY", "GITHUB_SHA",
+        "GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_REF",
         "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_BASE_REF", "GITHUB_HEAD_REF",
         "GITHUB_EVENT_NAME", "GITHUB_EVENT_PATH", "SWIRL_EXECUTING_PR_HEAD",
         "RUNNER_TEMP", "GITHUB_WORKSPACE", "SWIRL_QT612_RUNTIME_PATCH", "SWIRL_DIAGNOSTIC_PR",
