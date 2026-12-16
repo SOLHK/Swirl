@@ -1,5 +1,38 @@
 use super::*;
 use swirl_subscription::v2::{ClassificationDns, DEFAULT_POLICY_ID, DefaultPolicy, Group, Mode};
+
+#[test]
+fn automatic_health_jobs_are_counted_before_poll_and_released_on_early_abort() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    let in_flight = Arc::new(AtomicUsize::new(0));
+    let polled = Arc::new(AtomicBool::new(false));
+    let mut tasks = JoinSet::new();
+    {
+        let _entered = runtime.enter();
+        for _ in 0..4 {
+            let probe = ActiveHealthProbe::new(&in_flight);
+            let polled = polled.clone();
+            tasks.spawn(async move {
+                let _probe = probe;
+                polled.store(true, Ordering::Release);
+                std::future::pending::<()>().await;
+            });
+        }
+    }
+    assert_eq!(in_flight.load(Ordering::Acquire), 4);
+    assert!(!polled.load(Ordering::Acquire));
+    tasks.abort_all();
+    runtime.block_on(async {
+        while let Some(result) = tasks.join_next().await {
+            assert!(result.unwrap_err().is_cancelled());
+        }
+    });
+    assert!(!polled.load(Ordering::Acquire));
+    assert_eq!(in_flight.load(Ordering::Acquire), 0);
+}
+
 fn id(n: u32) -> String {
     format!("20000000-0000-4000-8000-{n:012}")
 }
@@ -223,4 +256,45 @@ fn same_service_load_balance_stays_fixed_across_hostnames() {
             .err(),
         Some("PolicyUnavailable")
     );
+}
+
+#[tokio::test]
+async fn cold_start_automatic_group_waits_for_first_healthy_probe_without_false_unavailable() {
+    let doc = document(vec![group(
+        100,
+        PolicyStrategy::UrlTest,
+        vec![Target::Node { id: id(1) }, Target::Node { id: id(2) }],
+    )]);
+    let policies = Arc::new(
+        PolicyRuntime::dormant(
+            tokio::runtime::Handle::current(),
+            Arc::new(doc),
+            &[node(1), node(2)],
+            Arc::new(Resolver::default()),
+            &BTreeMap::new(),
+        )
+        .unwrap(),
+    );
+    // Simulate an active initial sweep before any health probe finishes.
+    policies.pending_initial.store(2, Ordering::Release);
+    let waiter = {
+        let policies = policies.clone();
+        tokio::spawn(async move {
+            policies
+                .resolve_awaiting_initial(
+                    &Target::Group { id: id(100) },
+                    "policy:default",
+                    "probe",
+                    Duration::from_secs(2),
+                )
+                .await
+        })
+    };
+    tokio::task::yield_now().await;
+    assert!(!waiter.is_finished());
+    health(&policies, &id(2), 18);
+    policies.pending_initial.store(1, Ordering::Release);
+    policies.health_changed.notify_waiters();
+    let resolved = waiter.await.unwrap().unwrap();
+    assert_eq!(resolved.leaf, id(2));
 }

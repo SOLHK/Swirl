@@ -584,6 +584,10 @@ fn ini(text: &str) -> Result<Vec<Value>, &'static str> {
             && fields[0].eq_ignore_ascii_case("shadowsocks")
             && fields.len() >= 7
             && (3..7).all(|index| quoted[index] || !fields[index].contains('='));
+        let loon_vmess = !qx
+            && kind == "vmess"
+            && fields.len() >= 5
+            && (3..5).all(|index| quoted[index] || !fields[index].contains('='));
         let mut positional = 0;
         let mut seen = std::collections::HashSet::new();
         for (index, field) in fields[start..].iter().enumerate() {
@@ -610,11 +614,15 @@ fn ini(text: &str) -> Result<Vec<Value>, &'static str> {
                 let canonical = match key {
                     "tag" if qx => "name",
                     "encrypt-method" | "method" => "cipher",
+                    "tls-host" | "tls-name" | "sni" if kind == "vmess" => "servername",
                     "tls-host" | "tls-name" => "sni",
                     "udp-relay" => "udp",
                     "over-tls" => "tls",
                     "fast-open" => "tfo",
                     "obfs-name" => "obfs",
+                    "transport" => "network",
+                    "alterid" | "alterId" => "alterId",
+                    "ws-path" => "path",
                     _ => key,
                 };
                 if !seen.insert(canonical)
@@ -639,6 +647,11 @@ fn ini(text: &str) -> Result<Vec<Value>, &'static str> {
                 let key = match (kind, positional) {
                     ("ss", 0) => "cipher",
                     ("ss", 1) | ("trojan", 0) => "password",
+                    ("vmess", 0) if loon_vmess => "cipher",
+                    ("vmess", 1) if loon_vmess => "uuid",
+                    ("vmess" | "vless", 0) => "uuid",
+                    ("http" | "socks5", 0) => "username",
+                    ("http" | "socks5", 1) => "password",
                     ("ss", 2) if loon_obfs => "obfs",
                     ("ss", 3) if loon_obfs => "obfs-host",
                     _ => "unmapped-positional",
@@ -662,6 +675,19 @@ fn ini(text: &str) -> Result<Vec<Value>, &'static str> {
                 return Err("ConflictingIniTls");
             }
             n["tls"] = true.into();
+        }
+        if n.get("network").and_then(Value::as_str) == Some("ws")
+            && (n.get("path").is_some() || n.get("host").is_some())
+        {
+            if n.get("ws-opts").is_some() {
+                return Err("DuplicateIniParameter");
+            }
+            let object = n.as_object_mut().ok_or("IniFields")?;
+            let path = object.remove("path").unwrap_or_else(|| json!("/"));
+            let headers = object
+                .remove("host")
+                .map_or_else(|| json!({}), |host| json!({"Host":host}));
+            object.insert("ws-opts".into(), json!({"path":path,"headers":headers}));
         }
         nodes.push(n);
     }
@@ -934,7 +960,15 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
     if family != "xray-v2ray-json"
         && matches!(
             kind,
-            "ss" | "vmess" | "vless" | "trojan" | "http" | "socks5" | "socks4" | "socks4a"
+            "ss" | "vmess"
+                | "vless"
+                | "trojan"
+                | "http"
+                | "socks5"
+                | "socks4"
+                | "socks4a"
+                | "snell"
+                | "anytls"
         )
         && let Some(enabled) = raw.get("tfo").and_then(Value::as_bool)
     {
@@ -948,7 +982,7 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
         }
         return (capability, outbound);
     }
-    let implicit_tls = kind == "trojan"
+    let implicit_tls = matches!(kind, "trojan" | "anytls")
         || source_protocol.eq_ignore_ascii_case("socks5-tls")
         || source_protocol.eq_ignore_ascii_case("https");
     if matches!(kind, "socks4" | "socks4a")
@@ -1045,8 +1079,10 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
             None => "not-declared",
             Some(Value::Number(n)) if n.as_u64() == Some(1) => "1",
             Some(Value::Number(n)) if n.as_u64() == Some(2) => "2",
+            Some(Value::Number(n)) if n.as_u64() == Some(4) => "4",
             Some(Value::String(s)) if s == "1" => "1",
             Some(Value::String(s)) if s == "2" => "2",
+            Some(Value::String(s)) if s == "4" => "4",
             _ => "declared-unrecognized",
         }
     };
@@ -1099,6 +1135,8 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
         }
         "hysteria2" => Some(crate::hysteria2::from_raw(raw).map(Outbound::Hysteria2)),
         "tuic" => Some(crate::Tuic::from_raw(raw).map(Outbound::Tuic)),
+        "snell" => Some(crate::Snell::from_raw(raw).map(Outbound::Snell)),
+        "anytls" => Some(crate::AnyTls::from_raw(raw).map(Outbound::AnyTls)),
         _ => None,
     };
     if let Some(result) = native {
@@ -1127,9 +1165,19 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
             .unwrap_or("")
             .to_string();
         let port = endpoint_port(raw);
-        let skip = raw.get("skip-cert-verify").and_then(Value::as_bool) == Some(true)
-            || raw.pointer("/tls/insecure").and_then(Value::as_bool) == Some(true)
-            || raw.get("tls-verification").and_then(Value::as_bool) == Some(false);
+        let skip_sources = [
+            raw.get("skip-cert-verify").and_then(Value::as_bool),
+            raw.pointer("/tls/insecure").and_then(Value::as_bool),
+            raw.get("tls-verification")
+                .and_then(Value::as_bool)
+                .map(|verify| !verify),
+        ];
+        let first_skip = skip_sources.into_iter().flatten().next();
+        let conflicting_skip = skip_sources
+            .into_iter()
+            .flatten()
+            .any(|value| Some(value) != first_skip);
+        let skip = first_skip.unwrap_or(false);
         let unsafe_booleans = ["udp", "skip-cert-verify", "tfo", "tls-verification"]
             .iter()
             .any(|key| raw.get(*key).is_some_and(|v| !v.is_boolean()));
@@ -1172,11 +1220,12 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
                 .flatten()
                 .any(|n| !n.is_string() || Some(*n) != first_name)
             || (!tls_enabled
-                && tls_obj
-                    .and_then(Value::as_object)
-                    .is_some_and(|o| o.keys().any(|k| k != "enabled")));
-        diagnostic = if skip {
-            "CertificateVerificationDisabledUnsupported"
+                && (skip
+                    || tls_obj
+                        .and_then(Value::as_object)
+                        .is_some_and(|o| o.keys().any(|k| k != "enabled"))));
+        diagnostic = if conflicting_skip || (!tls_enabled && skip) {
+            "UnmappedOrInvalidParameters"
         } else if raw.get("tfo").and_then(Value::as_bool) == Some(true) {
             "TcpFastOpenNotImplemented"
         } else if reality {
@@ -1222,8 +1271,8 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
             && !tls_unknown
             && !tls_invalid
             && !conflicting_alpn
+            && !conflicting_skip
             && !unsupported_trojan_username
-            && !skip
             && !reality
             && transport == "tcp"
             && family != "xray-v2ray-json"
@@ -1270,6 +1319,7 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
                         server_name: name,
                         alpn,
                         ca_der_base64: None,
+                        insecure: skip,
                     }),
                     Err(_) => {
                         return (
@@ -1357,6 +1407,8 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
     let (transport, udp, unrecognized) = match &candidate {
         Some(Outbound::Hysteria2(config)) => ("quic", config.udp, 0),
         Some(Outbound::Tuic(config)) => ("quic", config.udp, 0),
+        Some(Outbound::Snell(config)) => ("tcp", config.udp, 0),
+        Some(Outbound::AnyTls(config)) => ("tcp", config.udp, 0),
         _ => (transport, udp, unrecognized),
     };
     (
@@ -1375,7 +1427,9 @@ fn capability(raw: &Value, index: usize, family: &str) -> (NodeCapability, Optio
                 && udp
                 && candidate.is_some())
                 || matches!(&candidate, Some(Outbound::Hysteria2(config)) if config.udp)
-                || matches!(&candidate, Some(Outbound::Tuic(config)) if config.udp),
+                || matches!(&candidate, Some(Outbound::Tuic(config)) if config.udp)
+                || matches!(&candidate, Some(Outbound::AnyTls(config)) if config.udp)
+                || matches!(&candidate, Some(Outbound::Snell(config)) if config.udp),
             real_network_verified: false,
             diagnostic,
         },
@@ -1881,18 +1935,18 @@ mod tests {
                 "allowInsecure=1&skip-cert-verify=true",
                 "skip-cert-verify=true&allowInsecure=1",
             ] {
-                let unsafe_input = input.replace("allowInsecure=0", query);
-                let rejected = inspect(unsafe_input.as_bytes());
-                assert!(rejected.report.parsed);
-                assert_eq!(rejected.originals[0]["skip-cert-verify"], true);
-                assert!(!rejected.report.nodes[0].native_tcp_candidate);
-                assert!(!rejected.report.nodes[0].native_udp_supported);
-                assert_eq!(rejected.report.nodes[0].udp_declared, declared);
-                assert_eq!(
-                    rejected.report.nodes[0].diagnostic,
-                    "CertificateVerificationDisabledUnsupported"
-                );
-                assert_eq!(rejected.original, unsafe_input.as_bytes());
+                let insecure_input = input.replace("allowInsecure=0", query);
+                let accepted = inspect(insecure_input.as_bytes());
+                assert!(accepted.report.parsed);
+                assert_eq!(accepted.originals[0]["skip-cert-verify"], true);
+                assert!(accepted.report.nodes[0].native_tcp_candidate);
+                assert_eq!(accepted.report.nodes[0].native_udp_supported, declared);
+                assert_eq!(accepted.report.nodes[0].udp_declared, declared);
+                match accepted.tcp_candidates[0].as_ref().unwrap() {
+                    Outbound::Trojan { tls, .. } => assert!(tls.insecure),
+                    _ => panic!("expected native Trojan"),
+                }
+                assert_eq!(accepted.original, insecure_input.as_bytes());
             }
         }
     }
@@ -2211,11 +2265,28 @@ mod tests {
             }
             _ => panic!("expected native Trojan"),
         }
-        for suffix in [
-            "skip-cert-verify:true",
-            "skip-cert-verify:invalid",
-            "future:retained",
-        ] {
+        let mixed_ini = b"[Proxy]\ninsecure = trojan, example.org, 443, secret, skip-cert-verify:true\nstrict = trojan, example.org, 443, secret";
+        let mixed_result = inspect(mixed_ini);
+        assert!(mixed_result.report.parsed);
+        assert_eq!(mixed_result.tcp_candidates.len(), 2);
+        match (
+            mixed_result.tcp_candidates[0].as_ref().unwrap(),
+            mixed_result.tcp_candidates[1].as_ref().unwrap(),
+        ) {
+            (
+                Outbound::Trojan {
+                    tls: insecure_tls, ..
+                },
+                Outbound::Trojan {
+                    tls: strict_tls, ..
+                },
+            ) => {
+                assert!(insecure_tls.insecure);
+                assert!(!strict_tls.insecure);
+            }
+            _ => panic!("expected native Trojan pair"),
+        }
+        for suffix in ["skip-cert-verify:invalid", "future:retained"] {
             let input = format!("[Proxy]\nfixture = trojan, example.org, 443, secret, {suffix}");
             let r = inspect(input.as_bytes());
             assert!(r.report.parsed);
@@ -2314,16 +2385,21 @@ mod tests {
         assert!(r.report.nodes.iter().all(|n| !n.native_tcp_candidate));
     }
     #[test]
-    fn unsupported_tls_policy_is_explicit_and_preserved() {
-        let input = br#"{"proxies":[{"type":"trojan","server":"example.org","port":443,"password":"x","skip-cert-verify":true},{"type":"trojan","server":"example.org","port":443,"password":"x","tfo":true}]}"#;
+    fn explicit_insecure_tls_policy_is_isolated_per_node_and_rejects_plaintext_or_conflicts() {
+        let input = br#"{"proxies":[{"type":"trojan","server":"example.org","port":443,"password":"x","skip-cert-verify":true},{"type":"trojan","server":"example.org","port":443,"password":"x","tfo":true},{"type":"socks5","server":"example.org","port":1080,"skip-cert-verify":true},{"type":"trojan","server":"example.org","port":443,"password":"x","skip-cert-verify":true,"tls-verification":true}]}"#;
         let r = inspect(input);
-        assert_eq!(
-            r.report.nodes[0].diagnostic,
-            "CertificateVerificationDisabledUnsupported"
-        );
+        assert_eq!(r.report.nodes[0].diagnostic, "TcpCandidateNotYetVerified");
         assert_eq!(r.report.nodes[1].diagnostic, "TcpFastOpenFallbackToTcp");
-        assert!(r.tcp_candidates[0].is_none());
-        assert!(r.tcp_candidates[1].is_some());
+        assert!(matches!(
+            r.tcp_candidates[0].as_ref(),
+            Some(Outbound::Trojan { tls, .. }) if tls.insecure
+        ));
+        assert!(matches!(
+            r.tcp_candidates[1].as_ref(),
+            Some(Outbound::Trojan { tls, .. }) if !tls.insecure
+        ));
+        assert!(r.tcp_candidates[2].is_none());
+        assert!(r.tcp_candidates[3].is_none());
         assert_eq!(r.original, input);
         assert_eq!(r.originals[0]["skip-cert-verify"], true);
     }
