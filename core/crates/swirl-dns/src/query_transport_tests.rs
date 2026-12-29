@@ -75,6 +75,51 @@ async fn concurrent_shared_hostname_uses_one_query_and_keeps_failure_cache_bound
     assert_eq!(resolver.cache.lock().unwrap().len(), 1);
 }
 #[tokio::test]
+async fn saturated_routed_lookups_leave_room_for_proxy_bootstrap() {
+    let resolver = held_resolver();
+    let transport = Arc::new(HeldTransport {
+        calls: 0.into(),
+        entered: tokio::sync::Notify::new(),
+        release: Semaphore::new(0),
+    });
+    let mut workers = tokio::task::JoinSet::new();
+    let (arrived, mut arrivals) = tokio::sync::mpsc::unbounded_channel();
+    for i in 0..CONFIGURED_LOOKUPS {
+        let view = resolver.for_proxied_transport();
+        let transport = transport.clone();
+        let arrived = arrived.clone();
+        workers.spawn(async move {
+            arrived.send(()).unwrap();
+            view.resolve_with_transport(&format!("target-{i}.invalid"), 443, transport.as_ref())
+                .await
+        });
+    }
+    for _ in 0..CONFIGURED_LOOKUPS {
+        arrivals.recv().await.unwrap();
+    }
+    // The guard is checked after acquiring a configured DNS permit, before I/O.
+    let bootstrap = resolver.clone().with_endpoint_guard(|_| false);
+    assert_eq!(
+        timeout(
+            Duration::from_secs(1),
+            bootstrap.resolve("proxy.invalid", 443)
+        )
+        .await
+        .expect("all configured DNS slots blocked by routed lookups"),
+        Err("DnsEndpointForbidden")
+    );
+    assert_eq!(
+        transport.calls.load(std::sync::atomic::Ordering::SeqCst),
+        CONFIGURED_LOOKUPS - 1
+    );
+    transport.release.add_permits(CONFIGURED_LOOKUPS);
+    while let Some(result) = workers.join_next().await {
+        assert_eq!(result.unwrap(), Err("DnsTlsConnect"));
+    }
+    assert_eq!(resolver.permits.available_permits(), CONFIGURED_LOOKUPS);
+}
+
+#[tokio::test]
 async fn cancelled_lookup_leader_releases_shared_hostname_for_next_caller() {
     let resolver = held_resolver();
     let transport = Arc::new(HeldTransport {

@@ -57,6 +57,7 @@ mod physical_probe_tests;
 #[path = "query_transport_tests.rs"]
 mod query_transport_tests;
 const FAILURE_TTL: Duration = Duration::from_secs(1);
+const CONFIGURED_LOOKUPS: usize = 8;
 // Immutable views share the same cache and in-flight lookup budget. Ingress
 // endpoint policies can therefore be scoped without creating another resolver.
 #[derive(Clone)]
@@ -67,6 +68,7 @@ pub struct Resolver {
     pinned: Option<(String, Vec<IpAddr>)>,
     endpoint_guard: Option<EndpointGuard>,
     permits: Arc<Semaphore>,
+    routed_permits: Arc<Semaphore>,
     os_permits: Arc<Semaphore>,
     hosts: HashMap<String, IpAddr>,
     servers: Vec<SocketAddr>,
@@ -81,7 +83,8 @@ impl Default for Resolver {
             query_gates: Arc::new(Mutex::new(HashMap::new())),
             pinned: None,
             endpoint_guard: None,
-            permits: Arc::new(Semaphore::new(8)),
+            permits: Arc::new(Semaphore::new(CONFIGURED_LOOKUPS)),
+            routed_permits: Arc::new(Semaphore::new(CONFIGURED_LOOKUPS - 1)),
             os_permits: Arc::new(Semaphore::new(64)),
             hosts: HashMap::new(),
             servers: Vec::new(),
@@ -124,10 +127,16 @@ impl Resolver {
             if let Some(answer) = self.cached(&key, port)? {
                 return answer;
             }
-            let _permit = timeout(Duration::from_secs(3), self.permits.clone().acquire_owned())
-                .await
-                .map_err(|_| "DnsBusy")?
-                .map_err(|_| "DnsStopped")?;
+            // A transport may need resolve() to bootstrap its proxy hostname.
+            // Reserve capacity before joining the shared FIFO so a burst of
+            // routed lookups cannot occupy every slot and wait on itself.
+            let _permits = timeout(Duration::from_secs(3), async {
+                let routed = self.routed_permits.acquire().await?;
+                self.permits.acquire().await.map(|slot| (routed, slot))
+            })
+            .await
+            .map_err(|_| "DnsBusy")?
+            .map_err(|_| "DnsStopped")?;
             if let Some(answer) = self.cached(&key, port)? {
                 return answer;
             }
@@ -260,6 +269,7 @@ impl Resolver {
             pinned: None,
             endpoint_guard: None,
             permits: self.permits.clone(),
+            routed_permits: self.routed_permits.clone(),
             os_permits: self.os_permits.clone(),
             hosts: hosts
                 .iter()
@@ -293,6 +303,7 @@ impl Resolver {
             pinned: Some((host.to_ascii_lowercase(), addresses)),
             endpoint_guard: self.endpoint_guard.clone(),
             permits: self.permits.clone(),
+            routed_permits: self.routed_permits.clone(),
             os_permits: self.os_permits.clone(),
             hosts: self.hosts.clone(),
             servers: self.servers.clone(),
