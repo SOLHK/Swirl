@@ -516,8 +516,8 @@
   },
   "reuse_inputs": {
     "tools/Build-Qt612QmlDiagnosticSdk.py": {
-      "bytes": 135722,
-      "sha256": "189e8ef003e0eedde461632962a38157c89d5fbd799ebc7d8cd387a77a70fa52"
+      "bytes": 136542,
+      "sha256": "62a47a1dcda07d761a2a689fb27f2883b569c875e0f13f9ab897c2b18dfbaa17"
     },
     "tools/ReadPr61ArtifactEvidence.py": {
       "bytes": 24830,
