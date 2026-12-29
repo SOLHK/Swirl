@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compose one reviewed Qt 6.12 product SDK candidate; never build or replace stock.
 
-The original diagnostic workflow remains a failed workflow.  Its exact completed
-module build and explicit stock-negative/patched-positive results are admitted by
-this separate product policy.  No diagnostic environment or permission is forged.
+The pinned dispatch must have completed both the module build and the runtime
+comparison, including the expected stock failures and all patched successes.
+The original fixture results are checked independently of the workflow result.
 """
 from __future__ import annotations
 
@@ -89,13 +89,17 @@ def load_lock():
     lock = read_json(LOCK_PATH)
     require(lock.get("schema") == 1 and lock.get("kind") == "swirl-qt612-product-sdk-fixed-artifact-candidate",
             "ProductLockSchemaRejected")
-    require(lock["producer"]["run"] == 43855072540 and lock["artifact"]["artifact"] == 14221516760
-            and lock["artifact"]["sha256"] == "130b3eb29bec634ef91c6f37687b4c004e87ead599ea2151ab7c305a4f8e3425",
+    require(lock["repository"]["branch"] == "work/qt612-sdk-0248"
+            and lock["producer"]["head"] == lock["producer"]["merge"]
+            == "333b4d8a04d917ce1307a09350e41b5eae7d3481"
+            and lock["producer"]["event"] == "workflow_dispatch"
+            and lock["producer"]["run"] == 52635474783 and lock["artifact"]["artifact"] == 18194821214
+            and lock["artifact"]["sha256"] == "718314d1646bca13a9e430c9dd7810513fadafaa1e43a3b3da4e03fdd89fd9c7",
             "FixedArtifactPolicyChanged")
     require(lock["recipe"]["patch"]["upstream_commit"] == "8c92fe01338c76885f412a68fd39238147e21a81"
             and [p["upstream_commit"] for p in lock["recipe"]["patch"].get("additional", [])]
             == ["4c1054b0f997f2977a54d42523856805b309db9a"]
-            and lock["content"]["derived"] == "d668364f9f59abdf809681c46b878c3d0b738dd6915773176800248e6aee3f49",
+            and lock["content"]["derived"] == "45d2d41db23036669a1b60d6acf349ba06517651b7cd9a887c5c7512eb6d6714",
             "FixedDerivationPolicyChanged")
     return lock
 
@@ -315,7 +319,8 @@ def validate_producer(run, jobs, artifact, lock, *, require_unexpired):
             and run.get("repository", {}).get("id") == repo["id"]
             and run.get("head_repository", {}).get("id") == repo["id"]
             and run.get("head_sha") == p["head"] and run.get("head_branch") == repo["branch"]
-            and run.get("path") == p["workflow"] and run.get("event") == "pull_request"
+            and run.get("path") == p["workflow"] and run.get("event") == p["event"] == "workflow_dispatch"
+            and p["head"] == p["merge"]
             and run.get("status") == "completed" and run.get("conclusion") == p["conclusion"],
             "ProducerFinalRunRejected")
     require(jobs.get("total_count") == 1 and len(jobs.get("jobs", [])) == 1, "ProducerJobsIncomplete")

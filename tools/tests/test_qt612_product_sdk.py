@@ -39,7 +39,7 @@ def producer_metadata():
     p, a, repo = LOCK["producer"], LOCK["artifact"], LOCK["repository"]
     run = {"id": p["run"], "run_attempt": 1, "repository": {"id": repo["id"]},
            "head_repository": {"id": repo["id"]}, "head_sha": p["head"],
-           "head_branch": repo["branch"], "path": p["workflow"], "event": "pull_request",
+           "head_branch": repo["branch"], "path": p["workflow"], "event": "workflow_dispatch",
            "status": "completed", "conclusion": p["conclusion"]}
     jobs = {"total_count": 1, "jobs": [{"id": p["job"], "run_id": p["run"],
              "name": p["job_name"], "status": "completed", "conclusion": p["conclusion"],
@@ -264,7 +264,7 @@ class ProductSdkBoundaries(unittest.TestCase):
         self.assertTrue(product.validate_producer(*producer_metadata(), LOCK, require_unexpired=True)["expected_negative_preserved"])
         wrong_conclusion = "failure" if LOCK["producer"]["conclusion"] == "success" else "success"
         for field, value in (("status", "in_progress"), ("conclusion", wrong_conclusion), ("run_attempt", 2),
-                             ("head_sha", "f" * 40)):
+                             ("head_sha", "f" * 40), ("event", "pull_request"), ("event", "push")):
             with self.subTest(field=field):
                 run, jobs, artifact = producer_metadata()
                 run[field] = value
@@ -497,6 +497,8 @@ class InstalledEnvironmentBoundaries(unittest.TestCase):
 
     def test_exact_template_reproduces_both_independent_ci_inventory_hashes(self):
         self.assertEqual(product.byte_id(product.qtenv2_bytes(LOCK["installation_qtenv2"]["producer_kit_root"])),
+                         {"bytes": 276, "sha256": "8ab8426909f9963432be4abd26a4a857ceb1845a74743b7122890b948abe5ecd"})
+        self.assertEqual(product.byte_id(product.qtenv2_bytes(r"D:\a\_temp\qt612-patch-43855072540-1\stock\6.12.0\msvc2022_64")),
                          {"bytes": 276, "sha256": "7c4c98a70e26f044f0ff664be29740cb135d03a028d69180e61db5d6dd35d36a"})
         self.assertEqual(product.byte_id(self.raw),
                          {"bytes": 244, "sha256": "41aa852760cdc69ea031be1a6401c934816e4d453129c4227331c983cb68e0fe"})

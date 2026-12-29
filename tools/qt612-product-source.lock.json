@@ -312,8 +312,8 @@
     "source_sha": "1f4c1bbba938cdf435c89212c75bb3160b0b1679"
   },
   "sdk_artifact": {
-    "artifact_id": 14221516760,
-    "bytes": 60827211,
+    "artifact_id": 18194821214,
+    "bytes": 60826939,
     "files": {
       "CMakeCXXCompiler.cmake": {
         "bytes": 6603,
@@ -321,31 +321,31 @@
       },
       "CMakeCache.txt": {
         "bytes": 95395,
-        "sha256": "fb390d6c86a7aed6eda719bcc55179b02759b99239296e8db72980df86beb5c7"
+        "sha256": "828b5eac6fa8f20e984fe229c964fbdd7f6129ae713af9253bda14af45b32fc9"
       },
       "commands/10-configure.compiler-plan.json": {
         "bytes": 3897,
-        "sha256": "113294c87076aff4deb73a1d4141a670de5a068456eb20f32ceed20ca524bab8"
+        "sha256": "beec9f3af4845a593d89bd828d7b163ea7342a839263ce552ddb6f133620a95c"
       },
       "commands/10-configure.json": {
         "bytes": 5497,
-        "sha256": "5600c6ec34bb756fff209fe0d1dee498e77ac07fb706dea51e4da957a5905f14"
+        "sha256": "1dd2c4dd2e847b2644a6ae347f9f3eb2b2e298cfacc3290e231f5391a5446822"
       },
       "commands/10-configure.stderr.log": {
         "bytes": 105,
-        "sha256": "6b5f508ce78a15e83540b112f50e077060c12270e32e8ed974ca19353b11b630"
+        "sha256": "2be6d3775d7b3e326f001cb561a2ebc99d975a8d4687116fcb2e8b442c2fc0fc"
       },
       "commands/10-configure.stdout.log": {
         "bytes": 2871,
-        "sha256": "4ce8d8f9020626b255a377d74b59ea8ea77d1cb7147466cf8ddf50dfd33b5a70"
+        "sha256": "49def717ee784efca5f0ec56a2061fc6adcc28935658ee9e418382f9c61f0ec5"
       },
       "commands/11-qml-build.compiler-plan.json": {
         "bytes": 3495,
-        "sha256": "a521cbabfb035997b5e1f19a50a8488e1150e56a341ca508d6e127b49d89fd91"
+        "sha256": "ebcabfeae8d889797ae68093e34dd9389eaac448e491d930bb555568e8ec591e"
       },
       "commands/11-qml-build.json": {
-        "bytes": 5497,
-        "sha256": "cb639369dc0dac2a91188bb2f2a1f03d702c53d235e2c58c333721254dc7f500"
+        "bytes": 5496,
+        "sha256": "1242196e8f1e2377a3370b5e124a038211b69b7766fe5a23fb82cda626b070e7"
       },
       "commands/11-qml-build.stderr.log": {
         "bytes": 0,
@@ -353,11 +353,11 @@
       },
       "commands/11-qml-build.stdout.log": {
         "bytes": 24303,
-        "sha256": "adbfdd3fab71087b8cca3a7561f085b1c21ed5f306f06c628e901c17fb052077"
+        "sha256": "22e9f25aafdce4c3c161066a21bcea8ac0f18a174e8ab295e5fe3714db4048c2"
       },
       "commands/12-install-qml-only.json": {
         "bytes": 1422,
-        "sha256": "4e90b7bcbfc081e9e3ba01edad99aef758d4c2430d6da064fcc847451319def9"
+        "sha256": "ebb1135892433be3746680c469e656b3167261ea30fcac0a73dfc4e332b95f3c"
       },
       "commands/12-install-qml-only.stderr.log": {
         "bytes": 0,
@@ -365,11 +365,11 @@
       },
       "commands/12-install-qml-only.stdout.log": {
         "bytes": 43308,
-        "sha256": "6784d130525ca784655a14a4a292b7ec8177ebe39f8868fcaf00e39eb7cc56c7"
+        "sha256": "107e65d2550ace8ad9d375ae946c05855097419661bf57d677cddeda9a7bb855"
       },
       "commands/13-patched-exports.json": {
-        "bytes": 1515,
-        "sha256": "37c4ad0fce15e6d9e386fccf6b72e4262453e1089b193b27df973bc2bee4592b"
+        "bytes": 1514,
+        "sha256": "45e82c08902989cae5b7f2ed01311103a865bc1b9dd1ccef09683136d92db85f"
       },
       "commands/13-patched-exports.stderr.log": {
         "bytes": 0,
@@ -377,11 +377,11 @@
       },
       "commands/13-patched-exports.stdout.log": {
         "bytes": 579291,
-        "sha256": "09e119b28828b682d0ab96c514a28a60e453f4728e951660b735cca8aa639def"
+        "sha256": "9e3c8b2ff88bf1f98b0ba05711bb934e49030e677107e33ec33a13432c24c63a"
       },
       "commands/13-stock-exports.json": {
         "bytes": 1525,
-        "sha256": "5cc3bb8b9e2806080e71fcdec132cc60ff9edc37b26e74781c243b04df1786a1"
+        "sha256": "966a617ce4e2b46810c50e772c6d1a94a25d18f1ee4096f37e995d4c9fe38613"
       },
       "commands/13-stock-exports.stderr.log": {
         "bytes": 0,
@@ -389,11 +389,11 @@
       },
       "commands/13-stock-exports.stdout.log": {
         "bytes": 579303,
-        "sha256": "79df3c75f0b27986e5ced2dd00a582c8c20bde31c4a1855415221a2f95928ace"
+        "sha256": "fd8d6da15eddd28df6602ffc379aa39605bf0fbc5ad8b32e3497f51b0ea8cb7c"
       },
       "commands/15-patched-dependents.json": {
         "bytes": 1521,
-        "sha256": "79be2bc4bd2fa364ca6158c1d185decf718243083066aa6057e857350949077d"
+        "sha256": "558598f3b40a42dc64824a6bfbbe06e0188d3ef2bb48bce626c0535b6ef956ab"
       },
       "commands/15-patched-dependents.stderr.log": {
         "bytes": 0,
@@ -401,11 +401,11 @@
       },
       "commands/15-patched-dependents.stdout.log": {
         "bytes": 701,
-        "sha256": "39f789a18f01e147137644431b5eb39089eac81d510e99e3d3d17f9169230acf"
+        "sha256": "d0499f642b0641e74cf2eb33d17e8d5ec9e27118c76f3d5a0f09965f11cb0b36"
       },
       "commands/15-stock-dependents.json": {
         "bytes": 1531,
-        "sha256": "816b12a503a752e86a0aef62f1bee2104d8f6f94cf16387c84817c83d9cc461a"
+        "sha256": "e51a952c5c57e610fb8665f995aa1217aa059c3749ce4c8ff0389dfc2ef4f1c0"
       },
       "commands/15-stock-dependents.stderr.log": {
         "bytes": 0,
@@ -413,15 +413,15 @@
       },
       "commands/15-stock-dependents.stdout.log": {
         "bytes": 713,
-        "sha256": "9ce3d35481ab38c5a436a41d3a4fe3c6dc64ce5d380d301ec477ddd8c7353386"
+        "sha256": "04d99667bfdb1bb4e2ef9f2e85212870c8d543580953a735181b2d30903724b6"
       },
       "compile_commands.json": {
         "bytes": 11591603,
-        "sha256": "81a5965afff8ffda46f889a343571692062cc9e0d2e9557d387ddd77c6583789"
+        "sha256": "c47d1a61168a429074402b99bf5a8d804e6c83e308292b49909195f457ec81e0"
       },
       "config.opt": {
         "bytes": 1229,
-        "sha256": "c3b45f0435327eddafa334ed164afe762802ff7b8861b6ed0c0a998b18fff787"
+        "sha256": "d9c2340ee5e75cc3df45c5a8723f5450594191fbbbec99b3f18b80eeeb311f40"
       },
       "config.summary": {
         "bytes": 2289,
@@ -429,11 +429,11 @@
       },
       "configuration-identity.json": {
         "bytes": 10159,
-        "sha256": "dc819466a1d8ec83b64bf212b810270bbabd62fb1e3009ffd69629dfccb5235e"
+        "sha256": "8fb151501387dca3f06b073c11162118489ef44adfef5cdac7715fed6ced513f"
       },
       "configure-module.ps1": {
         "bytes": 1440,
-        "sha256": "c03cb264455aa102894aa038ec210087e42a88bfedec48589de22cde92050459"
+        "sha256": "cfd0559680a59b9adee372028c87c75766622f21e30176143835178f631f62fc"
       },
       "corresponding-source.json": {
         "bytes": 2691,
@@ -441,27 +441,27 @@
       },
       "derived-files.json": {
         "bytes": 1884576,
-        "sha256": "651e95db561ee9afe3486fb150bde263ed1bd29dc6920f301a76cf4a3609fbe6"
+        "sha256": "5fe53935888dc5b0f39f2afbdcc810439406f67960e35d79308bd2abceb57532"
       },
       "header-alignment.json": {
         "bytes": 244886,
-        "sha256": "6532ca02949e973586bea544f1ea3dd047c78c212a06c7084d47971e48674e5f"
+        "sha256": "ed995d8c08bbea5e033fb32fb27ac526f9da70c0f40bad4c30cd400d7456f2ba"
       },
       "install-qml-only.cmake": {
         "bytes": 585,
-        "sha256": "8663acc88f4a40e76d334ece36a2d2e3093b0f6c0b692b78e35df2c4e6b8a056"
+        "sha256": "9b2c87cdc8ab5d28edd71f9336686c640adf00b79db40cd6760c33654ae7b4fd"
       },
       "module-files.json": {
         "bytes": 61027,
-        "sha256": "557e1db5811875624abe39af5e2d1bbe016da505e688bc0e7f8d264ce9c627e6"
+        "sha256": "66966b4f66e9f4ee4eececa5a968b2d8ea46a1590ada578398a5a5683b7e750d"
       },
       "module-header-retention.json": {
         "bytes": 242884,
-        "sha256": "67ee3ed22ad8ffcf221c3f278dadc950572ef6b6d6d1a89d87e58d254f5a3abb"
+        "sha256": "f954da4a2bf4000834295a316adca2dedd129ad266535a072d0305706ae183e6"
       },
       "module-install-files.txt": {
         "bytes": 37909,
-        "sha256": "a9cea2ca38888bd48fca8ff1048d9f02115100d56645d5e8498cdfc79257d56f"
+        "sha256": "514ac885620166987743a1d0d591b33e6e71816012e744b50a76f5586f317090"
       },
       "msvc-initial-cache.cmake": {
         "bytes": 231,
@@ -477,19 +477,19 @@
       },
       "qml-cmake-install.cmake": {
         "bytes": 40175,
-        "sha256": "eb37ba5b0c9e29af341674d612246066001d907a70baacfc84648c5857ac556d"
+        "sha256": "b8fc98f6a311d799ee8fbf37eb35788d192ff18749850057330dc2163b2123d6"
       },
       "qtdeclarative-corresponding-source.zip": {
         "bytes": 54653389,
         "sha256": "458820cf47bcd4ada3a1885fc4fa604931c6784cbf96bdb3199969e53897a9ac"
       },
       "receipt.json": {
-        "bytes": 68089,
-        "sha256": "af81268c6b784ec3464e857e046c0387ae937047a8ca63e93550e394875238cd"
+        "bytes": 66668,
+        "sha256": "e01f491d24ffbf6b8685cfd26355200e7c4d39d013b54ff8293ad20b1f773f6c"
       },
       "reproduction/tools/Build-Qt612QmlDiagnosticSdk.py": {
-        "bytes": 135722,
-        "sha256": "189e8ef003e0eedde461632962a38157c89d5fbd799ebc7d8cd387a77a70fa52"
+        "bytes": 136557,
+        "sha256": "708dfd9386883674768f112819036446818305a69db253549871de28725168ca"
       },
       "reproduction/tools/Install-QtSdk.py": {
         "bytes": 11188,
@@ -504,8 +504,8 @@
         "sha256": "5a26c2230be8f70098658949085982e47d3f7f918b2444b740220971ac97740a"
       },
       "reproduction/tools/RunQt612GcProbe.py": {
-        "bytes": 18148,
-        "sha256": "70fae8e86f30c22db546f3118617710f095fac916f25aef9a54e69081d96f974"
+        "bytes": 19001,
+        "sha256": "e2e26d52067d6bb19cfa06cebd1a4203bea1d06ac4c403d2fd2cec4bb97d2acd"
       },
       "reproduction/tools/RunQt612RuntimeComparison.py": {
         "bytes": 20944,
@@ -560,8 +560,8 @@
         "sha256": "e776cf2b9612d54b7894e3428e7ea4ac20ca4efa5abcf643c1e9f4b81bcf2b6a"
       },
       "reproduction/tools/tests/test_qt612_diagnostic_sdk.py": {
-        "bytes": 60288,
-        "sha256": "8ae0e2b93ba86a257d29b5a01cc4f1c54648582094753e8a7038fd0e4ffc30fb"
+        "bytes": 62329,
+        "sha256": "5b38e6a84575483031af1404f2fab97d5412c98f3601c8b280caf29f42e44fe9"
       },
       "source-snapshot-files.json": {
         "bytes": 7234478,
@@ -573,15 +573,15 @@
       },
       "stock-files-before.json": {
         "bytes": 1884420,
-        "sha256": "571c90a0af8f21de866df2fc1d8853dcba3c459867906837d6f397f3ff957862"
+        "sha256": "25118bad8d17c628ac23d686d8d5a2e87f83d54f0ef6b52a133344d2d9d9a8f8"
       },
       "stock-sdk-receipt.json": {
         "bytes": 8545,
-        "sha256": "8d57e768a2f687e43340c019b3fb3acf2ac6b0994ace71870fdf63beaf4f9f89"
+        "sha256": "c11e5ac6ef7f02e9f77e7e17ca6b5a9162652bb8abc19b25ea7e8c4fe536a943"
       }
     },
-    "sha256": "130b3eb29bec634ef91c6f37687b4c004e87ead599ea2151ab7c305a4f8e3425",
-    "source_sha": "93b0990e85fe9609bf75862066c3990d9430b1be",
-    "workflow_run_id": 43855072540
+    "sha256": "718314d1646bca13a9e430c9dd7810513fadafaa1e43a3b3da4e03fdd89fd9c7",
+    "source_sha": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
+    "workflow_run_id": 52635474783
   }
 }
