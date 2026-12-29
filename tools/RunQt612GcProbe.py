@@ -57,7 +57,7 @@ def validate_checkout(source, parents, expected_source, expected_head):
         raise RuntimeError("CheckoutOrPrMergeIdentityMismatch")
     if event == "workflow_dispatch":
         # The runtime comparison checks out test itself, not a synthetic PR merge.
-        if (os.environ.get("GITHUB_REF") != "refs/heads/test"
+        if (os.environ.get("GITHUB_REF") != "refs/heads/work/qt612-sdk-0248"
                 or os.environ.get("SWIRL_QT612_RUNTIME_PATCH") != "1"
                 or expected_head != source):
             raise RuntimeError("DispatchCheckoutIdentityMismatch")

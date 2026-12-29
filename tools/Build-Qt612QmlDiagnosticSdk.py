@@ -285,7 +285,7 @@ def admit(repo, source_sha, head_sha):
     require(os.name == "nt" and struct.calcsize("P") == 8, "WindowsX64Required")
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         expected = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
-                    "GITHUB_REPOSITORY": "SOLHK/Swirl", "GITHUB_REF": "refs/heads/test",
+                    "GITHUB_REPOSITORY": "SOLHK/Swirl", "GITHUB_REF": "refs/heads/work/qt612-sdk-0248",
                     "SWIRL_QT612_RUNTIME_PATCH": "1",
                     "SWIRL_EXECUTING_PR_HEAD": head_sha, "GITHUB_SHA": source_sha,
                     "GITHUB_EVENT_NAME": "workflow_dispatch"}

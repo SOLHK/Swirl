@@ -860,7 +860,7 @@ class DiagnosticBoundaryTests(unittest.TestCase):
 
     def test_gc_probe_dispatch_requires_exact_test_checkout(self):
         source, parent = "a" * 40, "b" * 40
-        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/test",
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/work/qt612-sdk-0248",
                "GITHUB_SHA": source, "SWIRL_EXECUTING_PR_HEAD": source,
                "SWIRL_QT612_RUNTIME_PATCH": "1"}
         with patch.dict(os.environ, env):

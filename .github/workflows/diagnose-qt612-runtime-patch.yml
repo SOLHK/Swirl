@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   qt612-runtime-comparison:
-    if: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'qa-qt612-runtime-patch' && github.repository == 'SOLHK/Swirl' && github.event.pull_request.number == 62 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/subscription-tun-0245-20261115' && github.base_ref == 'test') || (github.event_name == 'workflow_dispatch' && github.repository == 'SOLHK/Swirl' && github.ref == 'refs/heads/test') }}
+    if: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'qa-qt612-runtime-patch' && github.repository == 'SOLHK/Swirl' && github.event.pull_request.number == 62 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/subscription-tun-0245-20261115' && github.base_ref == 'test') || (github.event_name == 'workflow_dispatch' && github.repository == 'SOLHK/Swirl' && github.ref == 'refs/heads/work/qt612-sdk-0248') }}
     runs-on: windows-2022
     timeout-minutes: 60
     env:
