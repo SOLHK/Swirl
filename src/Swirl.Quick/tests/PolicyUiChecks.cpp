@@ -401,13 +401,16 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     LoopbackPortLease ports;if(!check(ports.reserve(),QStringLiteral("Dedicated mixed proxy and control ports are reserved")))return finish();controller->setProxyPort(ports.proxyPort());ports.release();
     if(!navigate("activity"))return finish();
     const auto activityKnotSettled=[&](bool active){
-        auto *weave=item("activityCloudKnotWeave");
+        // item() filters out hidden controls. Inspect the current overview's
+        // decoration directly so we can verify both visibility and ownership.
+        auto *content=item("activityContent");
+        auto *weave=content?content->findChild<QQuickItem *>("activityCloudKnotWeave"):nullptr;
         auto *capsule=item("proxyCapsule");
-        return weave&&!weave->isVisible()&&!weave->property("moving").toBool()
+        return weave&&weave->window()==window&&!weave->isVisible()&&!weave->property("moving").toBool()
             &&weave->property("active").toBool()==active
             &&capsule&&capsule->property("surfaceTone").toString()==(active?QStringLiteral("success"):QStringLiteral("neutral"));
     };
-    check(QTest::qWaitFor([&]{return activityKnotSettled(false);},1000),QStringLiteral("An external proxy leaves all five complete Activity feathers hidden, unmorphed and idle"));
+    check(QTest::qWaitFor([&]{return activityKnotSettled(false);},1000),QStringLiteral("An external proxy keeps the Activity decoration hidden and the proxy capsule neutral"));
     check(item("proxyCapsule")&&item("proxyCapsule")->property("label").toString()==QStringLiteral("系统代理")
         &&item("proxyCapsule")->property("detail").toString().contains(QStringLiteral("其他应用的系统代理已开启"))&&reachable(item("proxyCapsule")),
         QStringLiteral("Activity keeps the complete proxy action and external ownership explanation available before starting Swirl"));
@@ -489,10 +492,13 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     if(!check(QTest::qWaitFor([&]{return controller->apiHealthy()&&!controller->policyBusy()&&controller->systemProxy()->owned()&&controller->systemProxy()->enabled();},15000),QStringLiteral("Activity master switch starts the configured actual Rust runtime and takes isolated proxy ownership")))return finish();
     check(proxyBackend->takeoverCalls==1&&proxyBackend->lastPid==controller->processId().toLongLong()&&proxyBackend->lastPort>0,QStringLiteral("Activity takeover follows the healthy live Rust listener rather than a host proxy flag"));
     check(QTest::qWaitFor([&]{return eval("SwirlProxyWingMotion.active && SwirlProxyWingMotion.progress===1 && !SwirlProxyWingMotion.moving").toBool();},3000),QStringLiteral("Actual proxy ownership finishes the shared small-wing expansion"));
-    check(QTest::qWaitFor([&]{return activityKnotSettled(true);},6000)
+    // Ownership changes synchronously, but the status dot still animates.
+    // Keep sampling through the last frame within the existing settle budget.
+    check(QTest::qWaitFor([&]{return activityKnotSettled(true)
+        &&colorDistance(indicatorColor(),activeIndicator)<0.001;},6000)
         &&item("activityRuntimeCapsule")&&item("activityRuntimeCapsule")->property("tone").toString()=="success"
         &&item("activityRuntimeCapsule")->property("label").toString()==QStringLiteral("运行中"),
-        QStringLiteral("Actual proxy ownership completes all five whole feathers and agrees with the live Activity runtime status"));
+        QStringLiteral("Actual proxy ownership keeps the decoration hidden and agrees with the live Activity runtime status"));
     capsuleSampler.stop();
     check(shellStable&&intermediateOpen&&smoothIndicator&&capsuleContentsFit()&&settledProxyGeometry()
         &&colorDistance(indicatorColor(),activeIndicator)<0.001&&proxyCapsule->property("label").toString()==QStringLiteral("系统代理")
@@ -565,7 +571,7 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     check(proxyBackend->restoreCalls==1&&proxyBackend->current().systemEnabled&&!proxyBackend->current().owned,QStringLiteral("Stopping Swirl restores the pre-existing isolated external proxy instead of turning it off"));
     QTest::qWait(200);check(!controller->processAlive()&&!controller->systemProxy()->owned()&&proxyBackend->takeoverCalls==1,QStringLiteral("Queued event processing leaves Swirl stopped without a second proxy takeover"));
     check(QTest::qWaitFor([&]{return eval("!SwirlProxyWingMotion.active && SwirlProxyWingMotion.progress===0 && !SwirlProxyWingMotion.moving").toBool();},2000),QStringLiteral("Actual proxy shutdown fully retires the last small feather"));
-    check(QTest::qWaitFor([&]{return activityKnotSettled(false);},4500),QStringLiteral("Actual proxy shutdown hides and resets all five complete Activity feathers without residual flight"));
+    check(QTest::qWaitFor([&]{return activityKnotSettled(false);},4500),QStringLiteral("Actual proxy shutdown leaves the Activity decoration hidden and inactive"));
     QTest::qWait(150);capsuleSampler.stop();
     check(shellStable&&intermediateClose&&smoothIndicator&&capsuleContentsFit()&&settledProxyGeometry()
         &&colorDistance(indicatorColor(),neutralIndicator)<0.001&&activityKnotSettled(false)

@@ -6,19 +6,17 @@
   "repository": {
     "name": "SOLHK/Swirl",
     "id": 1411888911,
-    "branch": "work/subscription-tun-0245-20261115",
-    "pr": 62,
-    "base": "test"
+    "branch": "work/qt612-sdk-0248"
   },
   "producer": {
-    "run": 43855072540,
+    "run": 52635474783,
     "attempt": 1,
-    "job": 133257133886,
+    "job": 162884053154,
     "workflow": ".github/workflows/diagnose-qt612-runtime-patch.yml",
     "job_name": "qt612-runtime-comparison",
-    "head": "c97f5acc71c04f4e2b812226205ce3afc1d76298",
-    "merge": "93b0990e85fe9609bf75862066c3990d9430b1be",
-    "tree": "bfe7afd7f3160493e42efd291a692218d251efd5",
+    "head": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
+    "merge": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
+    "tree": "c85910fe32b7528aef28592d3574e1c71e655fc7",
     "conclusion": "success",
     "steps": [
       {
@@ -91,17 +89,18 @@
         "name": "Complete job",
         "conclusion": "success"
       }
-    ]
+    ],
+    "event": "workflow_dispatch"
   },
   "artifact": {
-    "artifact": 14221516760,
-    "run": 43855072540,
+    "artifact": 18194821214,
+    "run": 52635474783,
     "name": "Swirl-Qt612-Isolated-Runtime-Patch-Diagnosis",
-    "bytes": 60827211,
-    "sha256": "130b3eb29bec634ef91c6f37687b4c004e87ead599ea2151ab7c305a4f8e3425",
+    "bytes": 60826939,
+    "sha256": "718314d1646bca13a9e430c9dd7810513fadafaa1e43a3b3da4e03fdd89fd9c7",
     "member_count": 1492,
-    "expanded_bytes": 139875875,
-    "member_inventory_sha256": "fd5f8f8c7a2961d598e22b72286ab0a304e31beb0d63b13c3caf73f18b7e6df5"
+    "expanded_bytes": 139877071,
+    "member_inventory_sha256": "45953420cededa9f5738e87a87d221ca2bc646dda58255c2218d2e1a677ef169"
   },
   "installation_qtenv2": {
     "path": "bin/qtenv2.bat",
@@ -113,49 +112,49 @@
       "function": "Updater.make_qtenv2",
       "encoding": "ASCII without BOM; five CRLF-terminated lines"
     },
-    "producer_kit_root": "D:\\a\\_temp\\qt612-patch-43855072540-1\\stock\\6.12.0\\msvc2022_64",
+    "producer_kit_root": "D:\\a\\_temp\\qt612-patch-52635474783-1\\stock\\6.12.0\\msvc2022_64",
     "producer_file": {
       "bytes": 276,
-      "sha256": "7c4c98a70e26f044f0ff664be29740cb135d03a028d69180e61db5d6dd35d36a"
+      "sha256": "8ab8426909f9963432be4abd26a4a857ceb1845a74743b7122890b948abe5ecd"
     },
     "policy": "Regenerate the exact expected bytes for the actual stock root; compare the whole inventories with only this one expected leaf changed. Preserve stock and its cloned batch file byte-for-byte. Never execute qtenv2 or treat it as selected-kit environment setup."
   },
   "critical_members": {
     "step-outcomes.json": {
       "bytes": 636,
-      "sha256": "04f0776f37a8b8a0d41b12865cb07697b8afdd74dbb304c001809de2529fcd00"
+      "sha256": "209cb8f8ada8ed9ca61faa7a6146773e9d2b20f2e37f53395018b79d355db693"
     },
     "sdk/receipt.json": {
-      "bytes": 68089,
-      "sha256": "af81268c6b784ec3464e857e046c0387ae937047a8ca63e93550e394875238cd"
+      "bytes": 66668,
+      "sha256": "e01f491d24ffbf6b8685cfd26355200e7c4d39d013b54ff8293ad20b1f773f6c"
     },
     "sdk/stock-files-before.json": {
       "bytes": 1884420,
-      "sha256": "571c90a0af8f21de866df2fc1d8853dcba3c459867906837d6f397f3ff957862"
+      "sha256": "25118bad8d17c628ac23d686d8d5a2e87f83d54f0ef6b52a133344d2d9d9a8f8"
     },
     "sdk/stock-files-after.json": {
       "bytes": 1884420,
-      "sha256": "571c90a0af8f21de866df2fc1d8853dcba3c459867906837d6f397f3ff957862"
+      "sha256": "25118bad8d17c628ac23d686d8d5a2e87f83d54f0ef6b52a133344d2d9d9a8f8"
     },
     "sdk/derived-files.json": {
       "bytes": 1884576,
-      "sha256": "651e95db561ee9afe3486fb150bde263ed1bd29dc6920f301a76cf4a3609fbe6"
+      "sha256": "5fe53935888dc5b0f39f2afbdcc810439406f67960e35d79308bd2abceb57532"
     },
     "sdk/module-files.json": {
       "bytes": 61027,
-      "sha256": "557e1db5811875624abe39af5e2d1bbe016da505e688bc0e7f8d264ce9c627e6"
+      "sha256": "66966b4f66e9f4ee4eececa5a968b2d8ea46a1590ada578398a5a5683b7e750d"
     },
     "sdk/header-alignment.json": {
       "bytes": 244886,
-      "sha256": "6532ca02949e973586bea544f1ea3dd047c78c212a06c7084d47971e48674e5f"
+      "sha256": "ed995d8c08bbea5e033fb32fb27ac526f9da70c0f40bad4c30cd400d7456f2ba"
     },
     "sdk/module-header-retention.json": {
       "bytes": 242884,
-      "sha256": "67ee3ed22ad8ffcf221c3f278dadc950572ef6b6d6d1a89d87e58d254f5a3abb"
+      "sha256": "f954da4a2bf4000834295a316adca2dedd129ad266535a072d0305706ae183e6"
     },
     "sdk/configuration-identity.json": {
       "bytes": 10159,
-      "sha256": "dc819466a1d8ec83b64bf212b810270bbabd62fb1e3009ffd69629dfccb5235e"
+      "sha256": "8fb151501387dca3f06b073c11162118489ef44adfef5cdac7715fed6ced513f"
     },
     "sdk/native-toolchain-files.json": {
       "bytes": 1074508,
@@ -179,23 +178,23 @@
     },
     "sdk/stock-sdk-receipt.json": {
       "bytes": 8545,
-      "sha256": "8d57e768a2f687e43340c019b3fb3acf2ac6b0994ace71870fdf63beaf4f9f89"
+      "sha256": "c11e5ac6ef7f02e9f77e7e17ca6b5a9162652bb8abc19b25ea7e8c4fe536a943"
     },
     "sdk/stock-Qml.json": {
       "bytes": 538,
       "sha256": "b801cee3cc9546b50b263ec8b7906c8137441d726ae0cbead37b6b881021214f"
     },
     "comparison/comparison.json": {
-      "bytes": 13987,
-      "sha256": "81dd1f609a7397cabbafba903e9dc439be043ea8ffc30700eaa76d94043be6a2"
+      "bytes": 13935,
+      "sha256": "a0107f7cee3c7b1668afaeb912081c9f5cd996d7d941036f36f80b8c82b0084e"
     },
     "comparison/stock/aggregate.json": {
-      "bytes": 25077,
-      "sha256": "d38121abbcf3b7fed813090b5e5b8d950ffb753bca1824fdc9007ac5e15b36b7"
+      "bytes": 25027,
+      "sha256": "1f6085c2e67fd8aa7a10d3efdb9af73c5d15c3a5feed15ade6b6dbfd9629d1dc"
     },
     "comparison/patched/aggregate.json": {
-      "bytes": 24887,
-      "sha256": "ab7f801b2386ab702f887b171f72e84ceb7855112b6145da31a817be6c04ca5e"
+      "bytes": 24837,
+      "sha256": "5a24cae716e3ac9fd5d009800b8d85b4abb0dff09b0f023da9e4bc12c5a385a2"
     },
     "sdk/reproduction/tools/qt612-qml-patch.lock.json": {
       "bytes": 10432,
@@ -406,9 +405,9 @@
     }
   },
   "content": {
-    "stock": "d66291969c7f427cd3a222ace756118214fa4b71f194aba6e35370f1932fd129",
-    "derived": "d668364f9f59abdf809681c46b878c3d0b738dd6915773176800248e6aee3f49",
-    "derivation": "9f222d2bc62158adba1937d6b5b643477c21310d0e0f277b8371a7f02f8b5d37",
+    "stock": "13f67d8ce7061d11c1abba6e052aa1f70676a846a1b68c42efe0d849f7353838",
+    "derived": "45d2d41db23036669a1b60d6acf349ba06517651b7cd9a887c5c7512eb6d6714",
+    "derivation": "d5453303a8171a34a4fcac86339e40c03a43ece6616cea5d48e50e5c53cc78b8",
     "native_toolchain": "62cca19c1c88c8c3a791de8520496ed8eb9e93e9971662254eb974c63965c9ae",
     "stock_files": 11380,
     "derived_files": 11381,
@@ -447,7 +446,7 @@
     },
     "qml_patched": {
       "bytes": 5377536,
-      "sha256": "36565a87d761bfdf238267af6f2b2ce398af171a3f86288245f75a54c1484be2"
+      "sha256": "203f138066508d6ac082ae9df1b78b837159c33383ba812d3a06a2b888078636"
     },
     "qml_import_library": {
       "bytes": 2763402,
@@ -516,8 +515,8 @@
   },
   "reuse_inputs": {
     "tools/Build-Qt612QmlDiagnosticSdk.py": {
-      "bytes": 135722,
-      "sha256": "189e8ef003e0eedde461632962a38157c89d5fbd799ebc7d8cd387a77a70fa52"
+      "bytes": 136542,
+      "sha256": "62a47a1dcda07d761a2a689fb27f2883b569c875e0f13f9ab897c2b18dfbaa17"
     },
     "tools/ReadPr61ArtifactEvidence.py": {
       "bytes": 24830,

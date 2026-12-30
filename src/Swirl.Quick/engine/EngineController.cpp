@@ -1016,14 +1016,17 @@ void EngineController::setSystemProxy(bool enabled) {
     connect(socket,&QTcpSocket::connected,this,[this,socket,timer,s,generation] {
         if(generation!=m_proxyCheckGeneration){socket->deleteLater();return;}
         socket->disconnect(this);socket->abort();timer->start(12000);
-        const quint64 tag=(quint64(1)<<63)|generation;
-        auto retriedAlternate=std::make_shared<bool>(false);
-        connect(m_engine.get(),&ProxyEngine::probeRequestRejected,socket,[this,generation,tag](quint64 rejected,const QString &code){
-            if(generation==m_proxyCheckGeneration&&rejected==tag)
+        // A queued worker snapshot can repeat the first failure while the
+        // alternate HTTPS probe is starting. Only accept the current attempt.
+        const quint64 firstTag=(quint64(1)<<63)|(generation<<1);
+        auto expectedTag=std::make_shared<quint64>(firstTag);
+        connect(m_engine.get(),&ProxyEngine::probeRequestRejected,socket,[this,socket,generation,expectedTag](quint64 rejected,const QString &code){
+            if(generation==m_proxyCheckGeneration&&m_proxyCheckSocket==socket&&rejected==*expectedTag)
                 failSystemProxyRequest(QStringLiteral("出口验证未能启动，未修改 Windows 系统代理：")+code);
         });
-        connect(m_engine.get(),&ProxyEngine::statusChanged,socket,[this,socket,timer,s,generation,tag,retriedAlternate]{
-        if(generation!=m_proxyCheckGeneration)return;
+        connect(m_engine.get(),&ProxyEngine::statusChanged,socket,[this,socket,timer,s,generation,firstTag,expectedTag]{
+        if(generation!=m_proxyCheckGeneration||m_proxyCheckSocket!=socket)return;
+        const auto tag=*expectedTag;
         const auto now=m_engine->status();
         if(!m_proxyRequested)return;
         const auto error=systemProxySessionError(now);
@@ -1038,14 +1041,14 @@ void EngineController::setSystemProxy(bool enabled) {
             || now.probeFailureCode == QStringLiteral("DirectModeDisabled")
             || now.probeFailureCode == QStringLiteral("ProbeUrlInvalid");
         if(now.requestState!=ProxyEngine::RequestState::Succeeded
-           &&!*retriedAlternate
+           &&tag==firstTag
            &&!now.probeFailureCode.isEmpty()
            &&!structuralProbeFailure
            &&now.nodeHealth!=ProxyEngine::NodeHealth::Unavailable
            &&m_proxyProbeUrl==QUrl(QStringLiteral("https://cp.cloudflare.com/generate_204"))){
-            *retriedAlternate=true;
+            *expectedTag=firstTag+1;
             timer->start(8000);
-            m_engine->probeNodeTagged(QUrl(QStringLiteral("https://www.gstatic.com/generate_204")),tag);
+            m_engine->probeNodeTagged(QUrl(QStringLiteral("https://www.gstatic.com/generate_204")),*expectedTag);
             return;
         }
         timer->stop();m_proxyCheckSocket=nullptr;socket->disconnect();socket->deleteLater();
@@ -1069,7 +1072,7 @@ void EngineController::setSystemProxy(bool enabled) {
         }
         emit statusChanged();
         });
-        m_engine->probeNodeTagged(m_proxyProbeUrl,tag);
+        m_engine->probeNodeTagged(m_proxyProbeUrl,firstTag);
     });
     const auto failed=[this,socket,timer,generation] {
         if(generation!=m_proxyCheckGeneration||!m_proxyChecking||m_proxyCheckSocket!=socket)return;

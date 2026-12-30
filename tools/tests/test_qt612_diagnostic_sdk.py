@@ -858,6 +858,36 @@ class DiagnosticBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "DeploymentSourceOutsideSelectedKit"):
                 comparison.verify_deployment_mapping(entries, kit, runtime, [other])
 
+    def test_gc_probe_dispatch_requires_exact_test_checkout(self):
+        source, parent = "a" * 40, "b" * 40
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/test",
+               "GITHUB_SHA": source, "SWIRL_EXECUTING_PR_HEAD": source,
+               "SWIRL_QT612_RUNTIME_PATCH": "1"}
+        with patch.dict(os.environ, env):
+            runner = sdk.tool_environment()
+        with patch.dict(os.environ, runner, clear=True):
+            probe.validate_checkout(source, [parent], source, source)
+            for changes in ({"GITHUB_REF": "refs/heads/main"}, {"GITHUB_EVENT_NAME": "push"},
+                            {"SWIRL_QT612_RUNTIME_PATCH": "0"}, {"GITHUB_SHA": parent},
+                            {"SWIRL_EXECUTING_PR_HEAD": parent}):
+                with self.subTest(changes=changes), patch.dict(os.environ, changes):
+                    with self.assertRaisesRegex(RuntimeError, "IdentityMismatch"):
+                        probe.validate_checkout(source, [parent], source, source)
+            with self.assertRaisesRegex(RuntimeError, "IdentityMismatch"):
+                probe.validate_checkout(parent, [source], source, source)
+            with patch.dict(os.environ, SWIRL_EXECUTING_PR_HEAD=parent):
+                with self.assertRaisesRegex(RuntimeError, "DispatchCheckoutIdentityMismatch"):
+                    probe.validate_checkout(source, [parent], source, parent)
+
+    def test_gc_probe_pr_requires_merge_with_exact_second_parent(self):
+        merge, base, head = "a" * 40, "b" * 40, "c" * 40
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request", GITHUB_SHA=merge,
+                        SWIRL_EXECUTING_PR_HEAD=head):
+            probe.validate_checkout(merge, [base, head], merge, head)
+            for parents in ([head], [head, base], [base, head, base]):
+                with self.subTest(parents=parents), self.assertRaisesRegex(RuntimeError, "IdentityMismatch"):
+                    probe.validate_checkout(merge, parents, merge, head)
+
     def test_missing_process_retirement_proof_is_rejected(self):
         aggregate = {"source_sha": "a" * 40, "pr_head_sha": "b" * 40,
                      "cases": [{"name": name, "pid": 100, "exit_proof": None}

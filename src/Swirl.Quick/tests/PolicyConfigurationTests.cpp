@@ -35,6 +35,7 @@ public:
     bool rejectPrepare=false,rejectValidate=false,rejectFinishOnce=false,rolledBack=false,gate=false;
     bool probeSucceeds=true;
     QString probeFailureCode;
+    std::function<void(const QUrl &,quint64)> onProbe;
     bool rejectTunStart=false,holdTunStart=false,degradeTunStart=false,rejectStop=false,stopTunStart=false,recoverySucceeds=true;
     int activations=0,starts=0,stops=0,recoveries=0;
     std::function<void()> beforeActivate,beforeRollback,beforeFinish;
@@ -67,9 +68,10 @@ public:
     }
     void selectNode(const QString &) override {QFAIL("V2 coordinator used legacy selection");}
     void probeNode(const QUrl &) override {}
-    void probeNodeTagged(const QUrl &,quint64 tag) override {
+    void probeNodeTagged(const QUrl &url,quint64 tag) override {
         // Coordinator fixture only: real TLS/exit behavior is tested by the
         // Rust and socket integration suites, never inferred from this peer.
+        if(onProbe){onProbe(url,tag);return;}
         current.probeRequestTag=tag;current.nodeBusy=true;current.requestState=RequestState::InProgress;emit statusChanged();
         QTimer::singleShot(0,this,[this,tag]{
             current.probeRequestTag=tag;current.nodeBusy=false;
@@ -933,6 +935,33 @@ private slots:
         controller.toggleSystemProxy();QTRY_VERIFY_WITH_TIMEOUT(!controller.proxyRequested()&&!controller.processAlive(),5000);
         QCOMPARE(proxy->enableCalls,0);QVERIFY(!controller.systemProxy()->owned());QVERIFY(proxy->current().systemEnabled);
         QVERIFY(controller.routingError().contains("Controlled origin TLS failure"));
+    }
+    void alternateExitProbeIgnoresLatePrimaryResults(){
+        QTemporaryDir dir;QTcpServer listener;QVERIFY(listener.listen(QHostAddress::LocalHost));
+        auto backend=std::make_unique<PolicySystemProxyBackend>();auto *proxy=backend.get();
+        auto peer=std::make_unique<ConfigurationPeer>();auto *engine=peer.get();
+        QList<QPair<QUrl,quint64>> requests;
+        engine->onProbe=[&](const QUrl &url,quint64 tag){requests.append(qMakePair(url,tag));};
+        EngineController controller(std::move(peer),nullptr,dir.filePath("alternate.dpapi"),false,std::move(backend));
+        controller.setProxyPort(listener.serverPort());QVERIFY(controller.applyPolicyDocument(document().toVariantMap()));
+        QTRY_VERIFY(!controller.policyBusy());controller.setSystemProxy(true);
+        QTRY_COMPARE(requests.size(),1);
+        QCOMPARE(requests.first().first,QUrl("https://cp.cloudflare.com/generate_204"));
+        auto &status=engine->current;status.probeRequestTag=requests.first().second;
+        status.requestState=ProxyEngine::RequestState::Failed;status.probeFailureCode="UrlTestStatus";
+        emit engine->statusChanged();
+        QCOMPARE(requests.size(),2);
+        QCOMPARE(requests.last().first,QUrl("https://www.gstatic.com/generate_204"));
+        QVERIFY(requests.last().second!=requests.first().second);
+        emit engine->statusChanged();
+        emit engine->probeRequestRejected(requests.first().second,"probe-busy");
+        status.requestState=ProxyEngine::RequestState::Succeeded;status.probeFailureCode.clear();
+        status.nodeHealth=ProxyEngine::NodeHealth::Available;emit engine->statusChanged();
+        QVERIFY(controller.proxyRequested());QVERIFY(controller.systemProxyBusy());QCOMPARE(proxy->enableCalls,0);
+        status.probeRequestTag=requests.last().second;emit engine->statusChanged();
+        QTRY_VERIFY(controller.systemProxy()->owned());QCOMPARE(proxy->enableCalls,1);
+        QCOMPARE(requests.size(),2);controller.setSystemProxy(false);
+        QTRY_VERIFY(!controller.systemProxy()->owned());
     }
     void closingDuringTheListenerProbeCannotReacquireFromALateCallback(){
         QTemporaryDir dir;QTcpServer listener;QVERIFY(listener.listen(QHostAddress::LocalHost));

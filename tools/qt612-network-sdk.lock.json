@@ -7,16 +7,16 @@
   "repository": {
     "name": "SOLHK/Swirl",
     "id": 1411888911,
-    "branch": "work/subscription-tun-0245-20261115"
+    "branch": "work/qt612-sdk-0248"
   },
   "producer": {
-    "run": 43806585576,
+    "run": 52635478024,
     "attempt": 1,
-    "job": 133098654159,
+    "job": 162884073417,
     "job_name": "network-sdk",
     "workflow": ".github/workflows/build-qt612-network-backport.yml",
-    "event": "push",
-    "head": "eb131707ac0eddcba9c07fb5e1aad3628c75c2de",
+    "event": "workflow_dispatch",
+    "head": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
     "conclusion": "success",
     "steps": [
       {
@@ -92,27 +92,27 @@
     ]
   },
   "artifact": {
-    "artifact": 14198739431,
-    "run": 43806585576,
+    "artifact": 18193229570,
+    "run": 52635478024,
     "name": "Swirl-Qt612-Network-Backport",
-    "bytes": 76011292,
-    "sha256": "e4dca059f02960f2f8e0c1c1428fe423ebb1f420565f3ce4daca073c35f1a9b1",
+    "bytes": 76013409,
+    "sha256": "a9884b69defaab7eba4a422cbef6348024943314ca4d7a766e23d0a490f2aec5",
     "member_count": 97,
-    "expanded_bytes": 86838800,
-    "member_inventory_sha256": "0ecaaa566c5921830f9fd6c2f63e68f9bb53352f0d92d22705cd93981f2a0012"
+    "expanded_bytes": 86849197,
+    "member_inventory_sha256": "6aa02b96f0bd199778f25a86773f1d92d3c73c7d62a9b83ba9dc125324a48a75"
   },
   "critical_members": {
-    "network-sdk/CMakeCache.txt": {
-      "bytes": 174754,
-      "sha256": "6c337e8235c00ce50aa47f55cb5601ae5aecacf5550c0565f6122d4bc015d9be"
-    },
-    "network-sdk/commands/build-fixture.json": {
-      "bytes": 261,
-      "sha256": "88fdc9f3e002ff764831f76dffa59ed5eb44c4360b65f087fec5a488ff6c4183"
-    },
     "network-sdk/CMakeCXXCompiler.cmake": {
       "bytes": 6603,
       "sha256": "15544101f5eb2482a70bf2e3b2778b950e770aaf52909476a0bd4015db17ffbd"
+    },
+    "network-sdk/CMakeCache.txt": {
+      "bytes": 174754,
+      "sha256": "a92536545b24801243007c48f8e0181d6a691e70f183a5c52ed189d6e9eac7e8"
+    },
+    "network-sdk/commands/build-fixture.json": {
+      "bytes": 261,
+      "sha256": "65fed058853685e48d54cdb1c56c6625110c883229b89053d7d7dd717caa6a17"
     },
     "network-sdk/commands/build-fixture.stderr.log": {
       "bytes": 0,
@@ -122,21 +122,21 @@
       "bytes": 261,
       "sha256": "4dbac5cf3e428f8ba8bfa3fdbc7713ea31317bed1dba3070e838264f1f8b4808"
     },
+    "network-sdk/commands/build-network.json": {
+      "bytes": 287,
+      "sha256": "0c250a54866cd259d33ef62d0f97984f57608c5a2a100291dc42b7ed111952b5"
+    },
     "network-sdk/commands/build-network.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "network-sdk/commands/build-network.stdout.log": {
       "bytes": 50409,
-      "sha256": "0631c2bbb0fc06bf887466e11b56648b5092669b9c8cacd841f2b637c06f180d"
-    },
-    "network-sdk/commands/build-network.json": {
-      "bytes": 285,
-      "sha256": "fc32fbd206745ef9b1cd20454de20824b975de4fe829ec5b7e1bde21955633f7"
+      "sha256": "060f3662c25ce350f55ecaa8e5a55a5950dfa8d32c055a731109700835660573"
     },
     "network-sdk/commands/configure-fixture.json": {
       "bytes": 711,
-      "sha256": "c640a566641a5d1b3e951a85d244eb3832b9e174c2e2ce7a61e84bd1eede35a4"
+      "sha256": "27b12658b47c57df106b4591e22a788ef2ba049f35420c289ec53082c5641980"
     },
     "network-sdk/commands/configure-fixture.stderr.log": {
       "bytes": 0,
@@ -144,23 +144,23 @@
     },
     "network-sdk/commands/configure-fixture.stdout.log": {
       "bytes": 990,
-      "sha256": "610cd1457f8d6ae5d4e431e138819e707871596648d00808fb679f7887f7427f"
+      "sha256": "401f6e1f89ec7eb8ebe43f617dca481d3b91bc62bd920da3db9f642c5d329c00"
     },
     "network-sdk/commands/configure-network.json": {
       "bytes": 1684,
-      "sha256": "5157dbdf48cb05a439f0944e19e54d763f9b62847527426cc29fc82ad2323b5f"
+      "sha256": "ffe7660aeab9661340a781c6db51d00c71da9fdc87de46707557e63a3f238d19"
     },
     "network-sdk/commands/configure-network.stderr.log": {
       "bytes": 99,
       "sha256": "38c794d5324fdd5c0983784ec8846e5d13861c00fe911444e86e56178a182aa5"
     },
-    "network-sdk/commands/patch-0-apply.json": {
-      "bytes": 253,
-      "sha256": "9fb56bd4a8ed044d49c73d884c663a3d741cb8a3fa272638eb88b4813671e085"
-    },
     "network-sdk/commands/configure-network.stdout.log": {
       "bytes": 1466,
-      "sha256": "583eb1b1a01ba005788f73c2a93b2b063affd7f6ea9e4bca1e116828f03c0405"
+      "sha256": "a8ef1631f0664d344832e3d0294c2a1f500608f7d40db048ecbe120ae9036cad"
+    },
+    "network-sdk/commands/patch-0-apply.json": {
+      "bytes": 253,
+      "sha256": "47a0856661e2816c8ef60029c5899587dbedc05a8a543bfdea26b54db643e102"
     },
     "network-sdk/commands/patch-0-apply.stderr.log": {
       "bytes": 0,
@@ -172,7 +172,7 @@
     },
     "network-sdk/commands/patch-0-check.json": {
       "bytes": 268,
-      "sha256": "ccd8775613eb4f066b7c0f630cf6db2c8fc22b512093dedb518b4ce358e11c00"
+      "sha256": "78e89e58f1a34d95077ea1fabb1a4117155fe8a5794185e50c3f3cfd03cdebb8"
     },
     "network-sdk/commands/patch-0-check.stderr.log": {
       "bytes": 0,
@@ -182,6 +182,10 @@
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
+    "network-sdk/commands/patch-1-apply.json": {
+      "bytes": 253,
+      "sha256": "ac7ea2f27e8e37378004b715d406e080eff9908e93c0a59288670fca857a127d"
+    },
     "network-sdk/commands/patch-1-apply.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -189,10 +193,6 @@
     "network-sdk/commands/patch-1-apply.stdout.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    "network-sdk/commands/patch-1-apply.json": {
-      "bytes": 253,
-      "sha256": "f69443b3c6747808983a44173c2f75dd9b94ea616aa56bed7190d8d7448d6a22"
     },
     "network-sdk/commands/patch-1-check.json": {
       "bytes": 268,
@@ -218,13 +218,13 @@
       "bytes": 823,
       "sha256": "33a32262c0532d0920e50444560a180bda715e112d7ca2e47965e85ecb033bd3"
     },
-    "network-sdk/commands/patched-exports.stderr.log": {
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     "network-sdk/commands/patched-exports.json": {
       "bytes": 360,
       "sha256": "aaba739be657e9ba3a0ce44201f2002901ac2451cfac1d8eda65920ccbfa3ef0"
+    },
+    "network-sdk/commands/patched-exports.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "network-sdk/commands/patched-exports.stdout.log": {
       "bytes": 194445,
@@ -232,7 +232,7 @@
     },
     "network-sdk/commands/patched-unterminated-header-block.json": {
       "bytes": 370,
-      "sha256": "c2dee9e90583a4ce29e2be28b7b523d245fe28d4dce8e4e2c26bf2d6e7474375"
+      "sha256": "ea9eb7ab06ab59b95b38fd7eecd5b0fd1d020e973db0e1422f1aa89955c42ab6"
     },
     "network-sdk/commands/patched-unterminated-header-block.stderr.log": {
       "bytes": 0,
@@ -240,11 +240,11 @@
     },
     "network-sdk/commands/patched-unterminated-header-block.stdout.log": {
       "bytes": 789,
-      "sha256": "3630d7dd62821a6e586c88ed5e48ef81abdcb021589b3f2c1f0f64cb69d997e5"
+      "sha256": "3455bf41675b5cafd5bf5e0e68c4e2f042b9d7dab504b89400f3f827cad54bb5"
     },
     "network-sdk/commands/patched-unterminated-status-line.json": {
-      "bytes": 368,
-      "sha256": "2564e378568c515e8b71aff976039d5964bfb87e6c13834e71fbef1e7aef3cc8"
+      "bytes": 367,
+      "sha256": "3d9a5706784e19b2705d5cb363b88118ac238fa7b65411ab7a4bee145a5473e3"
     },
     "network-sdk/commands/patched-unterminated-status-line.stderr.log": {
       "bytes": 0,
@@ -252,7 +252,7 @@
     },
     "network-sdk/commands/patched-unterminated-status-line.stdout.log": {
       "bytes": 785,
-      "sha256": "a3863aba92591bea8e55038dfe977826db3d0e5e1748740803e334d4d6c91070"
+      "sha256": "8864b32bef87f25a1328d4b44e20593036fcd15c6cd0d3c24081c9b34ce24910"
     },
     "network-sdk/commands/patched-valid-response.json": {
       "bytes": 348,
@@ -262,6 +262,10 @@
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
+    "network-sdk/commands/patched-valid-response.stdout.log": {
+      "bytes": 729,
+      "sha256": "d21179b72c07ebd885983c695d06b55233b4e9e37224d59fd067aad165f565e2"
+    },
     "network-sdk/commands/stock-dependents.json": {
       "bytes": 346,
       "sha256": "199c09ca49630bc22c49101350073c3249e09de378c1151b025f2163536739a2"
@@ -269,10 +273,6 @@
     "network-sdk/commands/stock-dependents.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    "network-sdk/commands/patched-valid-response.stdout.log": {
-      "bytes": 729,
-      "sha256": "78d5d13620965506c89ec817d7d87b896f50fbdd5dd43d372185b5f9d6308e42"
     },
     "network-sdk/commands/stock-dependents.stdout.log": {
       "bytes": 807,
@@ -282,6 +282,10 @@
       "bytes": 343,
       "sha256": "0f0babcf6e86fa27a450ffe84842261d638b3364c781734e139889e832002e9f"
     },
+    "network-sdk/commands/stock-exports.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "network-sdk/commands/stock-exports.stdout.log": {
       "bytes": 194356,
       "sha256": "03fca28223a7c951e0ef705f005c77438e02615ec8cec3c3f4b12c21b793a910"
@@ -290,33 +294,29 @@
       "bytes": 366,
       "sha256": "45762814dca81fe5b30358da0e214c00899f4e1700fe4fe286f340474d5407f3"
     },
-    "network-sdk/commands/stock-exports.stderr.log": {
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     "network-sdk/commands/stock-unterminated-header-block.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "network-sdk/commands/stock-unterminated-header-block.stdout.log": {
       "bytes": 955,
-      "sha256": "6b7884650106e04f0fb8a65a2af566e3f096450863ada4036f2f1c056cac371f"
+      "sha256": "59c61375501745db4221caf0aac321c22c9b7d78ff6f8e520a37eb19f0cbcbd8"
+    },
+    "network-sdk/commands/stock-unterminated-status-line.json": {
+      "bytes": 364,
+      "sha256": "d96ace65c3b033b28e0faecbfd1671353c427293670a5794cb0e114e5fe673e3"
     },
     "network-sdk/commands/stock-unterminated-status-line.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
-    "network-sdk/commands/stock-unterminated-status-line.json": {
-      "bytes": 364,
-      "sha256": "26f387c139d0397b1bd9309f42816b1e7fc280ef01b247b50c09deed531a9528"
-    },
     "network-sdk/commands/stock-unterminated-status-line.stdout.log": {
       "bytes": 951,
-      "sha256": "623515fc703ba7659c4edf255facd7ef509f52548b200bb1bd5659fd686b0159"
+      "sha256": "1c12099fad7b5e5bacc3dacbd6dc9c5d789022616f1a12cb83ee643cdefaf91e"
     },
     "network-sdk/commands/stock-valid-response.json": {
-      "bytes": 343,
-      "sha256": "b76e9213968869346bc5fe779249482e0b030c114123fa2a45a99f845ec55972"
+      "bytes": 344,
+      "sha256": "307f78934b07eb74f36cca9ed47994c317c1dff180a05fc05c310c10e0dcd4a7"
     },
     "network-sdk/commands/stock-valid-response.stderr.log": {
       "bytes": 0,
@@ -324,11 +324,11 @@
     },
     "network-sdk/commands/stock-valid-response.stdout.log": {
       "bytes": 727,
-      "sha256": "6c1215def4128c977e8d799a7827534c516d0a1c60880fab42436c44fb99e872"
+      "sha256": "c660eaee3ffb298b7d4e929a2078d76c0b763a96ac260b751643fe5e8d7b93a2"
     },
     "network-sdk/compiler-preflight.json": {
       "bytes": 6482,
-      "sha256": "c5cbc18f894ecbda5b3215327fe83a000887d6897b0e13dc1b20054599116b92"
+      "sha256": "2e9212bc0d1aebd26372ced886385b1657d81685c0baf2eac56713037c18d7e5"
     },
     "network-sdk/corresponding-source.json": {
       "bytes": 1657,
@@ -342,29 +342,29 @@
       "bytes": 288,
       "sha256": "ab8b9dd43857b18499f0fdb468e3f041016106f23529767504fd434179bb03f7"
     },
-    "network-sdk/interface.json": {
-      "bytes": 330592,
-      "sha256": "8cbbdd7b867664cbd028650d68131ef18e762f26e3ba97b893097309b0859bcd"
-    },
     "network-sdk/fixture-source/main.cpp": {
       "bytes": 3538,
       "sha256": "1c9d2b9369726bc7ea865cbfca053989433f6ea33489620980d14574af131840"
     },
+    "network-sdk/interface.json": {
+      "bytes": 330592,
+      "sha256": "8cbbdd7b867664cbd028650d68131ef18e762f26e3ba97b893097309b0859bcd"
+    },
     "network-sdk/module-files.json": {
       "bytes": 447,
-      "sha256": "edb45260e83d3125feec283bdac721f037c886e11cfed3f6dcca0f3eec1b5be0"
+      "sha256": "3b995e8a7a3f5d8cbb05c17d31af95843685775c6f8d35216f061c1948118c57"
     },
     "network-sdk/module-install-output/bin/Qt6Network.dll": {
       "bytes": 1768960,
-      "sha256": "4c66dbad78158b465caf57b96fc462dcbea27594cebdd7f9ed562e144baf422d"
-    },
-    "network-sdk/module-install-output/lib/Qt6Network.lib": {
-      "bytes": 932816,
-      "sha256": "0f3bea84bd6b688b7e536b9f571c658ebad6ee2e6f28f5a756ae6ebd73a19b54"
+      "sha256": "16787f0ab4f4f9f17c5a7fb7d4a18595b3592a8cc093baee092dae086d2fdf35"
     },
     "network-sdk/module-install-output/include/QtNetwork/6.12.0/QtNetwork/private/qhttpnetworkreply_p.h": {
       "bytes": 7566,
       "sha256": "28a111884b4e6fe140227dc3848a0bfe3d611e77038b14be257aedf10a1417c2"
+    },
+    "network-sdk/module-install-output/lib/Qt6Network.lib": {
+      "bytes": 932816,
+      "sha256": "0f3bea84bd6b688b7e536b9f571c658ebad6ee2e6f28f5a756ae6ebd73a19b54"
     },
     "network-sdk/msvc-initial-cache.cmake": {
       "bytes": 231,
@@ -372,19 +372,19 @@
     },
     "network-sdk/openssl-development.json": {
       "bytes": 55349,
-      "sha256": "e86da88914c36d717baed146ab4c4c7fa8f8665beff67bc9382fb5f6bda62e0f"
+      "sha256": "2837099a67fa721101a6bd174e3388309361febad7150e202934ee84d86e4d6c"
+    },
+    "network-sdk/patched-unterminated-header-block.xml": {
+      "bytes": 1381,
+      "sha256": "f405f0489a4a539c2f7428db8da6faa82f63db1fc07c1312df336eeac5c0c888"
     },
     "network-sdk/patched-unterminated-status-line.xml": {
       "bytes": 1378,
-      "sha256": "ed2707b0b3d368d83242043c37e1845f1a2da2b9eff4fbe941a31971ce7a5e23"
-    },
-    "network-sdk/patched-unterminated-header-block.xml": {
-      "bytes": 1382,
-      "sha256": "80f218e2582a4e18b594565121d1601d660e32f2bee6068027db2b308856fea5"
+      "sha256": "c586bce6e84f9a56274c69af435bae006a5ab0a65d91e184b91f4297f6219440"
     },
     "network-sdk/patched-valid-response.xml": {
       "bytes": 1322,
-      "sha256": "47ed8c11d1b794fd3afa5d00a2b36df981a55538ba171c01326adc29238e52f0"
+      "sha256": "3248194270aa57adefc520cf7c699389058af8066619e95ca3c47c9d859d7665"
     },
     "network-sdk/qtbase-corresponding-source.zip": {
       "bytes": 78369976,
@@ -392,15 +392,15 @@
     },
     "network-sdk/receipt.json": {
       "bytes": 368607,
-      "sha256": "fefed00ee139021c3ff7bef87b18a95c553616f576c4e16c71215bfa69ff93d0"
-    },
-    "network-sdk/reproduction/scripts/Copy-VerifiedMsvcRuntime.ps1": {
-      "bytes": 18524,
-      "sha256": "f1b298098a79a264a8d4156a0183fbc227b48eed6feff59cfbe7b76fb64091df"
+      "sha256": "0a4d057b23dbc9ed89d34ebc838ff465f7e109804a8f08f5187df34b1ff7373f"
     },
     "network-sdk/reproduction/scripts/Build-CiOpenSslRuntime.ps1": {
       "bytes": 2485,
       "sha256": "0ed63f6608bb3ac8250eb05f672a106ed7731fd67d2721816c34b17f65ea462e"
+    },
+    "network-sdk/reproduction/scripts/Copy-VerifiedMsvcRuntime.ps1": {
+      "bytes": 18524,
+      "sha256": "f1b298098a79a264a8d4156a0183fbc227b48eed6feff59cfbe7b76fb64091df"
     },
     "network-sdk/reproduction/scripts/Prepare-Nasm.ps1": {
       "bytes": 2748,
@@ -410,85 +410,85 @@
       "bytes": 16736,
       "sha256": "3cac2b3ed97ba3ddca7733acf135e161c73d091112405bca1dbb803b88163668"
     },
-    "network-sdk/reproduction/tools/Build-OpenSslRuntime.py": {
-      "bytes": 20976,
-      "sha256": "f53620f86bc796174939c12394cd9715f57804aa09bcda3a6cd3f62b8bc38ef7"
-    },
     "network-sdk/reproduction/scripts/Test-Qt612NetworkCompiler.ps1": {
       "bytes": 6165,
       "sha256": "ac168e987a6e3b7ceeb1dc228ca50e973eff4f64bf1f42e5e081165a0d3d5f8f"
+    },
+    "network-sdk/reproduction/tools/Build-OpenSslRuntime.py": {
+      "bytes": 20976,
+      "sha256": "f53620f86bc796174939c12394cd9715f57804aa09bcda3a6cd3f62b8bc38ef7"
     },
     "network-sdk/reproduction/tools/Build-Qt612NetworkBackport.py": {
       "bytes": 23484,
       "sha256": "e3d02c5e657134381f1d48ff0d4b92d8359e7d4ba2bc4c84941ea6969fe4dc08"
     },
     "network-sdk/reproduction/tools/Build-Qt612QmlDiagnosticSdk.py": {
-      "bytes": 134627,
-      "sha256": "e841d43516cf4a4ba8a1920dcf820ac606155db9b52965a05113497e9bff8600"
+      "bytes": 136557,
+      "sha256": "708dfd9386883674768f112819036446818305a69db253549871de28725168ca"
     },
     "network-sdk/reproduction/tools/Install-QtSdk.py": {
       "bytes": 11188,
       "sha256": "c7c6709ab67947c343a12f35bfb68771360bbc54f849e943bbadbb2c8c7e13dd"
     },
+    "network-sdk/reproduction/tools/Prepare-Qt612ProductSource.py": {
+      "bytes": 33241,
+      "sha256": "553ace910e85f0a189d0a29bed1b492b330de03c58a36300726fa4c1b1b8aab4"
+    },
     "network-sdk/reproduction/tools/openssl-runtime.lock.json": {
       "bytes": 749,
       "sha256": "68dc10897d1d5d6df453b42c33a74535f4ea246a1cfb39fcc5ba75aba8cefc16"
-    },
-    "network-sdk/reproduction/tools/patches/CVE-2026-116337-qtbase-6.12-0002.diff": {
-      "bytes": 5186,
-      "sha256": "83abc89d507dbd9a94dc5718b0125492c1c37b0609a8f404a1f164925940faec"
     },
     "network-sdk/reproduction/tools/patches/CVE-2026-116337-qtbase-6.12-0001.diff": {
       "bytes": 3262,
       "sha256": "74c5028985dcc0455255909de4dc80f50cf5472dbf465ce46ebc791a7b080f12"
     },
-    "network-sdk/reproduction/tools/Prepare-Qt612ProductSource.py": {
-      "bytes": 27264,
-      "sha256": "6ffc8a9881911be709e580920ebd55d3a7ec79020d9c4f87bb0a9d2d56702b50"
+    "network-sdk/reproduction/tools/patches/CVE-2026-116337-qtbase-6.12-0002.diff": {
+      "bytes": 5186,
+      "sha256": "83abc89d507dbd9a94dc5718b0125492c1c37b0609a8f404a1f164925940faec"
     },
     "network-sdk/reproduction/tools/qt612-backports.lock.json": {
       "bytes": 2406,
       "sha256": "68a6d51d057c0d2444f69f316d0f5ed3799fcf55e6a18bbb7441108333c9d589"
     },
-    "network-sdk/reproduction/tools/qt612-product-source.lock.json": {
-      "bytes": 25109,
-      "sha256": "1fc64ac29a504161c76984f10a4c86c16576cf1891a13e9ae76e63841bf9f5f3"
-    },
     "network-sdk/reproduction/tools/qt612-product-sdk.lock.json": {
-      "bytes": 22550,
-      "sha256": "bdd385a1234d53aceba6f884d61039a446fbf5ab834c6f39303ab0f4fc352e68"
+      "bytes": 23732,
+      "sha256": "c9e1cbda24bfb22c15c81e7e9b53fb3961530384434369d49d19b453136f8ec1"
+    },
+    "network-sdk/reproduction/tools/qt612-product-source.lock.json": {
+      "bytes": 26415,
+      "sha256": "8717a518ecbd86ad130413ff92b7a1e83bbe9232d3211f6a173c301185a9c3c2"
     },
     "network-sdk/reproduction/tools/repros/qt612-http-bounds/CMakeLists.txt": {
       "bytes": 288,
       "sha256": "ab8b9dd43857b18499f0fdb468e3f041016106f23529767504fd434179bb03f7"
     },
-    "network-sdk/source-snapshot-files.json": {
-      "bytes": 4009762,
-      "sha256": "19d520faec5b461328833fa9d1ba14fd8b63a766fc838d3961c82e7334c27f09"
+    "network-sdk/reproduction/tools/repros/qt612-http-bounds/main.cpp": {
+      "bytes": 2941,
+      "sha256": "187554a6a1ba4b85ee9ede972429f5cc9dbf0b9aaff2948efa918778b3a5f457"
     },
     "network-sdk/reproduction/tools/requirements-qt-sdk.txt": {
       "bytes": 31,
       "sha256": "e776cf2b9612d54b7894e3428e7ea4ac20ca4efa5abcf643c1e9f4b81bcf2b6a"
     },
-    "network-sdk/reproduction/tools/repros/qt612-http-bounds/main.cpp": {
-      "bytes": 2941,
-      "sha256": "187554a6a1ba4b85ee9ede972429f5cc9dbf0b9aaff2948efa918778b3a5f457"
-    },
-    "network-sdk/stock-unterminated-header-block.xml": {
-      "bytes": 1589,
-      "sha256": "b71c44884189dfaf90a4a6b1074e74853c652a8cbc2da87b433e2f9a956f1db7"
+    "network-sdk/source-snapshot-files.json": {
+      "bytes": 4009762,
+      "sha256": "19d520faec5b461328833fa9d1ba14fd8b63a766fc838d3961c82e7334c27f09"
     },
     "network-sdk/stock-sdk-receipt.json": {
       "bytes": 8361,
       "sha256": "cb04841d848e33975b73a430168edd0e43b7a229c2ac163077178742004c7b2f"
     },
+    "network-sdk/stock-unterminated-header-block.xml": {
+      "bytes": 1590,
+      "sha256": "97d2c106a4aa003eacbd8024396c7e06710be0e44df07c147f7e24d358588d8a"
+    },
     "network-sdk/stock-unterminated-status-line.xml": {
-      "bytes": 1586,
-      "sha256": "e2a120d55c1304a1dda72bd88f42cb77aea9e133a1cf1afb5e6200bad4c25d05"
+      "bytes": 1585,
+      "sha256": "f947dd614bcebc4e9edba21f7f1c996c2beffb7c8525cc85a828b7c6371e0bef"
     },
     "network-sdk/stock-valid-response.xml": {
-      "bytes": 1320,
-      "sha256": "8c480780541691b36589cf4e923ad8dbb0ef2497e4f797a361693b842308094d"
+      "bytes": 1321,
+      "sha256": "875ddf275ade6c5dd1aa754e686bd60bab97c2f6ebb9dcb3554f1b9f6e02a4b2"
     }
   },
   "receipt": {
@@ -496,10 +496,10 @@
     "kind": "swirl-qt612-network-backport",
     "success": true,
     "errors": [],
-    "source_sha": "eb131707ac0eddcba9c07fb5e1aad3628c75c2de",
+    "source_sha": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
     "qt_version": "6.12.0",
     "architecture": "x86_64-windows-msvc",
-    "run_id": "43806585576",
+    "run_id": "52635478024",
     "run_attempt": "1",
     "real_provider_requests": 0,
     "stock_files": {
@@ -525,7 +525,7 @@
       "ninja.exe": {
         "path": "C:\\ProgramData\\chocolatey\\bin\\ninja.exe",
         "bytes": 392704,
-        "sha256": "4de3ce398a31c110568303dff1f4dc407b55af7eee8fddb6f27e32ffe1ac5feb"
+        "sha256": "3028b2971c3fced33f28ee8d9816c7c1f89f6ad8ca71734971861215ca4ffeef"
       },
       "cl.exe": {
         "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
@@ -544,15 +544,15 @@
       },
       "git.exe": {
         "path": "C:\\Program Files\\Git\\bin\\git.exe",
-        "bytes": 44872,
-        "sha256": "177bc8a9af84fa3a400c694c975fda731d048279c074e1a93947ce8b067ebb48"
+        "bytes": 43864,
+        "sha256": "eb67dcd0f977339831558d5cbd0e8896c3b3b78eef50f707df403830e2c6e696"
       }
     },
     "compiler_preflight": {
       "schema": 1,
       "success": true,
       "errors": [],
-      "source_sha": "eb131707ac0eddcba9c07fb5e1aad3628c75c2de",
+      "source_sha": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
       "compiler": {
         "binary": {
           "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\cl.exe",
@@ -663,13 +663,13 @@
       "previous_qml_compiler": {
         "binary": {
           "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
-          "bytes": 677776,
-          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619"
+          "bytes": 677736,
+          "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
         },
         "metadata": {
           "CMAKE_CXX_COMPILER": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
           "CMAKE_CXX_COMPILER_ID": "MSVC",
-          "CMAKE_CXX_COMPILER_VERSION": "19.44.35229.0",
+          "CMAKE_CXX_COMPILER_VERSION": "19.44.35230.0",
           "MSVC_CXX_ARCHITECTURE_ID": "x64"
         }
       },
@@ -871,24 +871,24 @@
         "sha256": "68a6d51d057c0d2444f69f316d0f5ed3799fcf55e6a18bbb7441108333c9d589"
       },
       "tools/qt612-product-sdk.lock.json": {
-        "bytes": 22550,
-        "sha256": "bdd385a1234d53aceba6f884d61039a446fbf5ab834c6f39303ab0f4fc352e68"
+        "bytes": 23732,
+        "sha256": "c9e1cbda24bfb22c15c81e7e9b53fb3961530384434369d49d19b453136f8ec1"
       },
       "tools/qt612-product-source.lock.json": {
-        "bytes": 25109,
-        "sha256": "1fc64ac29a504161c76984f10a4c86c16576cf1891a13e9ae76e63841bf9f5f3"
+        "bytes": 26415,
+        "sha256": "8717a518ecbd86ad130413ff92b7a1e83bbe9232d3211f6a173c301185a9c3c2"
       },
       "tools/Build-OpenSslRuntime.py": {
         "bytes": 20976,
         "sha256": "f53620f86bc796174939c12394cd9715f57804aa09bcda3a6cd3f62b8bc38ef7"
       },
       "tools/Build-Qt612QmlDiagnosticSdk.py": {
-        "bytes": 134627,
-        "sha256": "e841d43516cf4a4ba8a1920dcf820ac606155db9b52965a05113497e9bff8600"
+        "bytes": 136557,
+        "sha256": "708dfd9386883674768f112819036446818305a69db253549871de28725168ca"
       },
       "tools/Prepare-Qt612ProductSource.py": {
-        "bytes": 27264,
-        "sha256": "6ffc8a9881911be709e580920ebd55d3a7ec79020d9c4f87bb0a9d2d56702b50"
+        "bytes": 33241,
+        "sha256": "553ace910e85f0a189d0a29bed1b492b330de03c58a36300726fa4c1b1b8aab4"
       },
       "tools/Install-QtSdk.py": {
         "bytes": 11188,
@@ -942,7 +942,7 @@
     "module_files": {
       "bin/Qt6Network.dll": {
         "bytes": 1768960,
-        "sha256": "4c66dbad78158b465caf57b96fc462dcbea27594cebdd7f9ed562e144baf422d"
+        "sha256": "16787f0ab4f4f9f17c5a7fb7d4a18595b3592a8cc093baee092dae086d2fdf35"
       },
       "include/QtNetwork/6.12.0/QtNetwork/private/qhttpnetworkreply_p.h": {
         "bytes": 7566,
@@ -5773,7 +5773,7 @@
           },
           "QtHttpBounds.exe": {
             "bytes": 27648,
-            "sha256": "1a6d8701028e33f04c274bdbc06f657b01a1197a1bf08c731ce28b99de27cd24"
+            "sha256": "e7e22808b63f5150942fdc3b643059854ab6643a795930898b59ef9cdf37d748"
           },
           "concrt140.dll": {
             "bytes": 324208,
@@ -5848,7 +5848,7 @@
           },
           "Qt6Network.dll": {
             "bytes": 1768960,
-            "sha256": "4c66dbad78158b465caf57b96fc462dcbea27594cebdd7f9ed562e144baf422d"
+            "sha256": "16787f0ab4f4f9f17c5a7fb7d4a18595b3592a8cc093baee092dae086d2fdf35"
           },
           "Qt6Test.dll": {
             "bytes": 383800,
@@ -5856,7 +5856,7 @@
           },
           "QtHttpBounds.exe": {
             "bytes": 27648,
-            "sha256": "1a6d8701028e33f04c274bdbc06f657b01a1197a1bf08c731ce28b99de27cd24"
+            "sha256": "e7e22808b63f5150942fdc3b643059854ab6643a795930898b59ef9cdf37d748"
           },
           "concrt140.dll": {
             "bytes": 324208,
@@ -5902,6 +5902,6 @@
       }
     },
     "stock_unchanged": true,
-    "finished_utc": "2026-11-16T05:11:06.908407+00:00"
+    "finished_utc": "2026-12-29T23:43:05.451909+00:00"
   }
 }

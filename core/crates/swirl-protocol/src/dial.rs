@@ -11,7 +11,7 @@ use std::{
 };
 use swirl_dns::Resolver;
 use swirl_transport::TcpConnection;
-use tokio::time::{Duration, Instant, sleep_until, timeout_at};
+use tokio::time::{Duration, Instant, sleep_until};
 
 const ATTEMPT_DELAY: Duration = Duration::from_millis(250);
 const PENDING_LIMIT: usize = 2;
@@ -308,18 +308,11 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
         }
         if attempts.len() < PENDING_LIMIT && addresses.peek().is_some() && now >= next_start {
             let address = addresses.next().ok_or("DnsEmpty")?;
-            let expires = if addresses.peek().is_some() {
-                deadline.min(now + SLOT_LIMIT)
-            } else {
-                deadline
-            };
             let ordinal = observation.start(address);
             attempts.push((
                 ordinal,
-                Box::pin(timeout_at(
-                    expires,
-                    timing::measure(Phase::TcpAttempt, connect(address)),
-                )),
+                now + SLOT_LIMIT,
+                Box::pin(timing::measure(Phase::TcpAttempt, connect(address))),
             ));
             next_start = now + ATTEMPT_DELAY;
         }
@@ -330,6 +323,13 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 failure_code.unwrap_or("UpstreamConnectFailed")
             });
         }
+        // Only evict the oldest pending socket while another address still
+        // needs its slot. The final candidates share the full dial deadline.
+        let next_slot = if attempts.len() == PENDING_LIMIT {
+            attempts[0].1
+        } else {
+            next_start
+        };
         tokio::select! {
             biased;
             _ = sleep_until(deadline) => {
@@ -337,7 +337,7 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 return Err("UpstreamTcpTimeout");
             },
             (index, result) = poll_fn(|cx| {
-                for (index, (_, attempt)) in attempts.iter_mut().enumerate() {
+                for (index, (_, _, attempt)) in attempts.iter_mut().enumerate() {
                     if let Poll::Ready(result) = attempt.as_mut().poll(cx) {
                         return Poll::Ready((index, result));
                     }
@@ -347,14 +347,14 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 // Futures are owned here, not spawned. Returning or cancellation
                 // immediately drops all other sockets; no background dial lives
                 // past a successful TCP connection or the total deadline.
-                let (ordinal, attempt) = attempts.swap_remove(index);
+                let (ordinal, _, attempt) = attempts.remove(index);
                 drop(attempt);
                 match result {
-                    Ok(Ok(stream)) => {
+                    Ok(stream) => {
                         observation.finish(ordinal, TcpOutcome::Success);
                         return Ok(stream);
                     },
-                    Ok(Err(error)) => {
+                    Err(error) => {
                         observation.finish(ordinal, TcpOutcome::from_io(&error));
                         let code = tcp_failure_code(&error);
                         // Different addresses may fail for different reasons.
@@ -366,18 +366,20 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                             _ => "UpstreamConnectFailed",
                         });
                     },
-                    Err(_) => {
-                        observation.finish(ordinal, TcpOutcome::Timeout);
-                        timed_out = true;
-                    },
                 }
                 // A completed failure has already freed its socket slot. Do
                 // not waste a short total budget waiting for a failed attempt;
                 // the stagger applies while attempts are still pending.
                 next_start = Instant::now();
             },
-            _ = sleep_until(next_start), if attempts.len() < PENDING_LIMIT
-                && addresses.peek().is_some() => {},
+            _ = sleep_until(next_slot), if addresses.peek().is_some() => {
+                if attempts.len() == PENDING_LIMIT {
+                    let (ordinal, _, _) = attempts.remove(0);
+                    observation.finish(ordinal, TcpOutcome::Timeout);
+                    timed_out = true;
+                    next_start = Instant::now();
+                }
+            },
         }
     }
 }
@@ -447,6 +449,27 @@ mod tests {
         assert_eq!(started.elapsed(), Duration::from_millis(250));
         assert_eq!(peak.get(), 2);
         assert_eq!(active.get(), 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn slow_ipv4_retains_budget_when_ipv6_fails_and_no_more_addresses_wait() {
+        let ipv4 = address("192.0.2.1:443");
+        let ipv6 = address("[2001:db8::1]:443");
+        let started = Instant::now();
+        let result = dial_addresses(
+            vec![ipv4, ipv6],
+            started + Duration::from_secs(5),
+            |endpoint| async move {
+                if endpoint.is_ipv6() {
+                    return Err(io::ErrorKind::NetworkUnreachable.into());
+                }
+                sleep(Duration::from_millis(2500)).await;
+                Ok(endpoint)
+            },
+        )
+        .await;
+        assert_eq!(result, Ok(ipv4));
+        assert_eq!(started.elapsed(), Duration::from_millis(2500));
     }
 
     #[tokio::test(start_paused = true)]

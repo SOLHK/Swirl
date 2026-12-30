@@ -48,6 +48,23 @@ def command(arguments, root):
                           text=True, timeout=10).stdout.strip()
 
 
+def validate_checkout(source, parents, expected_source, expected_head):
+    event = os.environ.get("GITHUB_EVENT_NAME")
+    if (not re.fullmatch(r"[0-9a-f]{40}", expected_source)
+            or not re.fullmatch(r"[0-9a-f]{40}", expected_head)
+            or source != expected_source or os.environ.get("GITHUB_SHA") != source
+            or os.environ.get("SWIRL_EXECUTING_PR_HEAD") != expected_head):
+        raise RuntimeError("CheckoutOrPrMergeIdentityMismatch")
+    if event == "workflow_dispatch":
+        # The runtime comparison checks out test itself, not a synthetic PR merge.
+        if (os.environ.get("GITHUB_REF") != "refs/heads/test"
+                or os.environ.get("SWIRL_QT612_RUNTIME_PATCH") != "1"
+                or expected_head != source):
+            raise RuntimeError("DispatchCheckoutIdentityMismatch")
+    elif event != "pull_request" or len(parents) != 2 or parents[1] != expected_head:
+        raise RuntimeError("CheckoutOrPrMergeIdentityMismatch")
+
+
 def interpret(name, text):
     """Require actual completion/coverage, never turn a known defect into a pass."""
     lines = re.sub(r"^\[(?:debug|info|warning|critical|fatal)\] ", "", text,
@@ -265,9 +282,7 @@ def main():
         root = Path(__file__).resolve().parents[1]
         source = command(["git", "rev-parse", "HEAD"], root)
         parents = command(["git", "show", "-s", "--format=%P", "HEAD"], root).split()
-        if (not re.fullmatch(r"[0-9a-f]{40}", args.expected_source_sha)
-                or source != args.expected_source_sha or args.expected_pr_head_sha not in parents):
-            raise RuntimeError("CheckoutOrPrMergeIdentityMismatch")
+        validate_checkout(source, parents, args.expected_source_sha, args.expected_pr_head_sha)
         command(["git", "diff", "--exit-code", "HEAD", "--", *SOURCE_FILES], root)
         report.update(source_sha=source, source_parents=parents,
                       sources_before={p: identity(root / p) for p in SOURCE_FILES},
