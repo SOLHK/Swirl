@@ -1,0 +1,587 @@
+{
+  "build_only_modules": [
+    "qtshadertools",
+    "qttools"
+  ],
+  "limits": {
+    "archive_files": 60000,
+    "archive_uncompressed_bytes": 629145600,
+    "bundle_bytes": 402653184,
+    "download_seconds": 240,
+    "runtime_files": 5000
+  },
+  "modified_declarative": {
+    "archive": {
+      "bytes": 54653389,
+      "sha256": "458820cf47bcd4ada3a1885fc4fa604931c6784cbf96bdb3199969e53897a9ac"
+    },
+    "file_manifest_content_id": "9ececb605dc43603e2e224abc16cdda71e41c255a0f39cd35e13beb9af16229f",
+    "omitted_gitlinks": [
+      {
+        "commit": "a0efb7e1ab1cee24c387abe1897ff18fa116c17d",
+        "path": "tests/auto/qml/ecmascripttests/test262",
+        "reason": "Unbuilt test suite; Qml/BuiltinsOutput do not use this gitlink."
+      }
+    ],
+    "patch": {
+      "added_lines": 15,
+      "additional": [
+        {
+          "added_lines": 3,
+          "deleted_lines": 2,
+          "path": "tools/patches/qt612-qv4-jit-setlookup-4c1054b.diff",
+          "postimage_sha256": "f0d4350042403b6a131cf4b30e9806276e61bafb9f46047f15d676fab67a02a4",
+          "preimage_sha256": "703d72c6cd9ef3dc3a23ad5cbc9c39ed8007d5a67980cc9cd068585d783c1456",
+          "production_path": "src/qml/jit/qv4baselinejit.cpp",
+          "sha256": "ebec9ba5a71d73b1be29aa4fcd4e0d45a79f2967063e96327f70dcdceeb36d22",
+          "upstream_commit": "4c1054b0f997f2977a54d42523856805b309db9a"
+        }
+      ],
+      "deleted_lines": 7,
+      "path": "tools/patches/qt612-qv4-sweep-8c92fe0.patch",
+      "postimage_sha256": "baa35a86e41990d2b5170d0ac426a837c77a08148f69c35a88e80a8f2e1a1525",
+      "preimage_sha256": "574d2d3d973a78cc6b3cb214069148dae5d0563d2c53c8602015f4735ee52780",
+      "production_path": "src/qml/memory/qv4mm.cpp",
+      "sha256": "9729ad5b706ea02def9a036bf0f32508143f69e4fcdbff386b2873326d7ca3ac",
+      "upstream_commit": "8c92fe01338c76885f412a68fd39238147e21a81"
+    },
+    "scope": "Modified QtDeclarative library source and its build/license files. The unbuilt test262 suite is explicitly omitted. The single upstream-forced CRLF test data file retains its pinned checkout bytes; no general newline normalization.",
+    "source": {
+      "checkout_eol_contract": {
+        "attribute_rule": "*_crlf.*         eol=crlf",
+        "attribute_source": ".gitattributes",
+        "checkout_bytes": 248,
+        "checkout_sha256": "d5beca780bde5745e8041e2ba618874b313deb753d7c30b58b8ba4242b527e8a",
+        "git_blob_bytes": 235,
+        "git_blob_sha1": "f84ba8c722b55690a5ab9ae4c7b572b0775af72b",
+        "git_blob_sha256": "67839d6b26c29f4d0c4b354e7233b224eb839cb45ce15a368e7fb6d6c099c525",
+        "participates_in_qml_build": false,
+        "path": "tests/auto/qml/qqmlecmascript/data/rewriteMultiLineStrings_crlf.1.qml"
+      },
+      "commit": "4332fbbb4c340463dc8cee36dda0c85d932122d8",
+      "qtbase_tag_commit": "025bdad181de241e81bf853c8a2d7bf3d19261a9",
+      "repository": "https://github.com/qt/qtdeclarative.git",
+      "tree": "98324181f2eebf01e806603a01829a40b8683631"
+    },
+    "tracked_bytes": 119268784,
+    "tracked_regular_files": 23849
+  },
+  "official_sources": [
+    {
+      "archive": "qtbase-everywhere-src-6.12.0.tar.xz",
+      "bytes": 51220268,
+      "checksum_url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz.sha256",
+      "commit": "025bdad181de241e81bf853c8a2d7bf3d19261a9",
+      "module": "qtbase",
+      "role": "runtime",
+      "sha256": "a951bd163c7b80fc6b8c88d7668fb56abf91c152373e13c10666763238131307",
+      "tag_object": "fcef5b2c755492753eb8f7424dd2bc7337832068",
+      "tree": "09cffd3c354c81b13e3d780ff603b6728f79eb33",
+      "url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz",
+      "version": "6.12.0"
+    },
+    {
+      "archive": "qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "bytes": 1244684,
+      "checksum_url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtshadertools-everywhere-src-6.12.0.tar.xz.sha256",
+      "commit": "bccd516b990a6396900051470ac86cc27a7042ea",
+      "module": "qtshadertools",
+      "role": "build-only",
+      "sha256": "c7d84f436e1aaef39fdcadebf2bd71bdf24dc69497e13f2e0198873cbbfea2ab",
+      "tag_object": "a386823038d8ea1c52e2414f4e82b6e59fd4e3fc",
+      "tree": "00cf97838baca2f2b1a4833f6498ca39e6e073ec",
+      "url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "version": "6.12.0"
+    },
+    {
+      "archive": "qtsvg-everywhere-src-6.12.0.tar.xz",
+      "bytes": 2341876,
+      "checksum_url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtsvg-everywhere-src-6.12.0.tar.xz.sha256",
+      "commit": "883a58532078d003cefef0a549bfe9f885ce41f5",
+      "module": "qtsvg",
+      "role": "runtime",
+      "sha256": "e4ab39534ec97987b1b9b60ef7f4d3253d5912a69f8c713a01753174a4029331",
+      "tag_object": "0a753f450c4b4671cc97ef1c566512b9ab322382",
+      "tree": "8e965f3de3846149761c17e055f0182e3ca5ec41",
+      "url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtsvg-everywhere-src-6.12.0.tar.xz",
+      "version": "6.12.0"
+    },
+    {
+      "archive": "qttools-everywhere-src-6.12.0.tar.xz",
+      "bytes": 10819720,
+      "checksum_url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz.sha256",
+      "commit": "613a6fbf0a7998010ab2fda260b64066d66a021d",
+      "module": "qttools",
+      "role": "build-only",
+      "sha256": "8dab8f3611496486a470ad5f115ceea584f36bc22a2b8b6f6ebdbafbb8160693",
+      "tag_object": "aab111d8ce2d471b040dbf4d2f32c6023959fad4",
+      "tree": "1d83e0dacab71d136f89217acb95a7f2e9440e33",
+      "url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz",
+      "version": "6.12.0"
+    },
+    {
+      "archive": "qttranslations-everywhere-src-6.12.0.tar.xz",
+      "bytes": 1745884,
+      "checksum_url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qttranslations-everywhere-src-6.12.0.tar.xz.sha256",
+      "commit": "2811457ceff8f0c24a1c4d14f947a283a17239d0",
+      "module": "qttranslations",
+      "role": "runtime",
+      "sha256": "85929c0c30d6f273f23bd879bb69803ea17b010ab73cab2f8abf95357f6f6bbb",
+      "tag_object": "a35a766dd1a30d98b7647819d747700f91a1b429",
+      "tree": "b0cc84329ebb5d17c19b85f691fba31e076c4b2c",
+      "url": "https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qttranslations-everywhere-src-6.12.0.tar.xz",
+      "version": "6.12.0"
+    }
+  ],
+  "qt_version": "6.12.0",
+  "runtime_modules": [
+    "qtbase",
+    "qtdeclarative",
+    "qtsvg",
+    "qttranslations"
+  ],
+  "runtime_rules": {
+    "generated_translations": {
+      "translations/qt_ar.qm": "eb09d3211567f7a0419738a8b29c8f8dffd33a72cc7826f8a06b04dd63e7b80d",
+      "translations/qt_bg.qm": "3c466e21df3b04188c77b4712cc068fc1ed3fa4ae87c133c0848e91abdf7cf1f",
+      "translations/qt_ca.qm": "8b01fa037d2203bddc1f8891ae2a9c084fe1b6afe5d4057c42e61ab81a92c94c",
+      "translations/qt_cs.qm": "03028b42df5479270371e4c3bdc7df2f56cbbe6dda956a2864ac6f6415861fe8",
+      "translations/qt_da.qm": "7ae318be007b0525f3d34f019f81840b98c34fdbdd3660aaa59d3828bf733368",
+      "translations/qt_de.qm": "0d42ad6a2e34e320198d6c741e3a3a2349112f429cdd1982edeac7d30eefcb95",
+      "translations/qt_en.qm": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+      "translations/qt_es.qm": "661105be6e930ec3b8ee2ad11ce9644514d5ff41e4a11c4f0d97419ff148319b",
+      "translations/qt_fa.qm": "e3fb7456660442dd9907bd1776f7d21c33bc64a9645d64f5ce96d97e437150a6",
+      "translations/qt_fi.qm": "1592fe9d114d96bb15d43c42c8acb3ba7786bb698c3b51335964df153aff21a9",
+      "translations/qt_fr.qm": "6a2af2232299317a0559612b8326355272ae787c325eb1552742a3cfd43ee372",
+      "translations/qt_gd.qm": "63b439dd44139aa3aed54c2ebe03fa9bc77f22c14ed8fba8eff2608445bb233d",
+      "translations/qt_he.qm": "e1ebca16afe8994356f81ca007fbdb9ddf865842010fe908923d873b687cad3f",
+      "translations/qt_hr.qm": "789064113567808f2a968e2ba973349cb537250adc3cfc3b14a75e4c5c0b6952",
+      "translations/qt_hu.qm": "d5fee6e7e708956edd50e4eb7f252abf0d939724bb12e34346effc42416a4838",
+      "translations/qt_it.qm": "eddce0a4677b28c100d880bacd333846ce872b12ea9ff97384e4e21b658b3e93",
+      "translations/qt_ja.qm": "5ad12b2b8c520129fd81050636e597cf8a6c48b8b6c35b9a49aef0067762c805",
+      "translations/qt_ka.qm": "583fc623628e172adaf1f0da097b81373f281870d6acb1be35ff596f2c087aef",
+      "translations/qt_kk.qm": "88093fd31061699edfb70badadff65296100bbe97a9484b1b36a9498a5827bdc",
+      "translations/qt_ko.qm": "4745455ef25561732ba5ef92ea429fb15cc374159b408713a8e7adee57eac313",
+      "translations/qt_lg.qm": "31c0cc4ce13b1d74fe0c19ed0b47638fb31e20c93ee08092533e884007aebfb5",
+      "translations/qt_lv.qm": "d87cb760d1864772e28190ba1539821eaa7963e18c6d021f43f2bb1f01ed9b9a",
+      "translations/qt_nl.qm": "2d46e62f973f786a4312dbebef7708df81bf710977ae7341b69880ca15a46a4c",
+      "translations/qt_nn.qm": "fdba48066c854a3be558f121f9da441d87b2eeeb87d43643da0a2512381c0e0a",
+      "translations/qt_pl.qm": "4ee1e943c6110db91e97e8be5280f0c8453e5567a29d301131ad7cb66ea093fd",
+      "translations/qt_pt_BR.qm": "9da2186587f5b8aad872bdbca4a0d4b72bb83dc869ef04e482b96002f0faaa91",
+      "translations/qt_ru.qm": "3806fe039e79ee19207e82816ac3e0db14f05e9da10f519f5019e9bd5c99c5d4",
+      "translations/qt_sk.qm": "b09b46ddccd6a321f5f4caa87be9477f6cecd9c5d4680f22e3815ccbb42715c6",
+      "translations/qt_sv.qm": "b8aaa8885a6a276d2351e417edb7578c49869b538587f434ff5946ae8df406a5",
+      "translations/qt_tr.qm": "e7c2f8aa9b69f6695dde6d8ed61e83c171f18bddc578d9ccbb588adb0e334563",
+      "translations/qt_uk.qm": "e1c0f6b9667e5d83f35b3eacc80294d3204561d609d4f01f8dfe1e50b1dcb6d2",
+      "translations/qt_zh_CN.qm": "4b6e3079994d5982799da59e37135353421cc8556e8df52d99b7c457e6c2153b",
+      "translations/qt_zh_TW.qm": "4e73b9103c0da6b81d31c7f3c3c564addd53b68c0690233c77d99725cfa7fddc"
+    },
+    "non_qt_root_dlls": [
+      "d3dcompiler_47.dll",
+      "dxcompiler.dll",
+      "dxil.dll",
+      "libcrypto-3-x64.dll",
+      "libssl-3-x64.dll",
+      "msvcp140_1.dll",
+      "msvcp140_2.dll",
+      "msvcp140.dll",
+      "opengl32sw.dll",
+      "swirl_api.dll",
+      "vcruntime140_1.dll",
+      "vcruntime140.dll",
+      "wintun.dll"
+    ],
+    "plugins": {
+      "generic/qtuiotouchplugin.dll": "qtbase",
+      "iconengines/qsvgicon.dll": "qtsvg",
+      "imageformats/qgif.dll": "qtbase",
+      "imageformats/qico.dll": "qtbase",
+      "imageformats/qjpeg.dll": "qtbase",
+      "imageformats/qsvg.dll": "qtsvg",
+      "networkinformation/qnetworklistmanager.dll": "qtbase",
+      "platforms/qwindows.dll": "qtbase",
+      "qmltooling/qmldbg_debugger.dll": "qtdeclarative",
+      "qmltooling/qmldbg_inspector.dll": "qtdeclarative",
+      "qmltooling/qmldbg_local.dll": "qtdeclarative",
+      "qmltooling/qmldbg_messages.dll": "qtdeclarative",
+      "qmltooling/qmldbg_native.dll": "qtdeclarative",
+      "qmltooling/qmldbg_nativedebugger.dll": "qtdeclarative",
+      "qmltooling/qmldbg_preview.dll": "qtdeclarative",
+      "qmltooling/qmldbg_profiler.dll": "qtdeclarative",
+      "qmltooling/qmldbg_quickeventreplay.dll": "qtdeclarative",
+      "qmltooling/qmldbg_quickprofiler.dll": "qtdeclarative",
+      "qmltooling/qmldbg_server.dll": "qtdeclarative",
+      "qmltooling/qmldbg_tcp.dll": "qtdeclarative",
+      "styles/qmodernwindowsstyle.dll": "qtbase",
+      "tls/qcertonlybackend.dll": "qtbase",
+      "tls/qopensslbackend.dll": "qtbase",
+      "tls/qschannelbackend.dll": "qtbase"
+    },
+    "qml_roots": [
+      "qml/QML/",
+      "qml/Qt/labs/folderlistmodel/",
+      "qml/QtCore/",
+      "qml/QtQml/",
+      "qml/QtQml/Models/",
+      "qml/QtQml/WorkerScript/",
+      "qml/QtQuick/",
+      "qml/QtQuick/Controls/",
+      "qml/QtQuick/Controls/Basic/",
+      "qml/QtQuick/Controls/Basic/impl/",
+      "qml/QtQuick/Controls/FluentWinUI3/",
+      "qml/QtQuick/Controls/FluentWinUI3/impl/",
+      "qml/QtQuick/Controls/Fusion/",
+      "qml/QtQuick/Controls/Fusion/impl/",
+      "qml/QtQuick/Controls/Imagine/",
+      "qml/QtQuick/Controls/Imagine/impl/",
+      "qml/QtQuick/Controls/Material/",
+      "qml/QtQuick/Controls/Material/impl/",
+      "qml/QtQuick/Controls/Universal/",
+      "qml/QtQuick/Controls/Universal/impl/",
+      "qml/QtQuick/Controls/Windows/",
+      "qml/QtQuick/Controls/Windows/impl/",
+      "qml/QtQuick/Controls/impl/",
+      "qml/QtQuick/Dialogs/",
+      "qml/QtQuick/Dialogs/quickimpl/",
+      "qml/QtQuick/Effects/",
+      "qml/QtQuick/Layouts/",
+      "qml/QtQuick/NativeStyle/",
+      "qml/QtQuick/Shapes/",
+      "qml/QtQuick/Templates/",
+      "qml/QtQuick/Window/"
+    ],
+    "required_files": [
+      "Qt6Core.dll",
+      "Qt6Gui.dll",
+      "Qt6Network.dll",
+      "Qt6Qml.dll",
+      "Qt6Quick.dll",
+      "Qt6QuickControls2.dll",
+      "Qt6Svg.dll",
+      "Qt6Widgets.dll",
+      "platforms/qwindows.dll",
+      "styles/qmodernwindowsstyle.dll",
+      "tls/qopensslbackend.dll"
+    ],
+    "root_dlls": {
+      "Qt6Core.dll": "qtbase",
+      "Qt6Gui.dll": "qtbase",
+      "Qt6LabsFolderListModel.dll": "qtdeclarative",
+      "Qt6Network.dll": "qtbase",
+      "Qt6OpenGL.dll": "qtbase",
+      "Qt6Qml.dll": "qtdeclarative",
+      "Qt6QmlCore.dll": "qtdeclarative",
+      "Qt6QmlMeta.dll": "qtdeclarative",
+      "Qt6QmlModels.dll": "qtdeclarative",
+      "Qt6QmlWorkerScript.dll": "qtdeclarative",
+      "Qt6Quick.dll": "qtdeclarative",
+      "Qt6QuickControls2.dll": "qtdeclarative",
+      "Qt6QuickControls2Basic.dll": "qtdeclarative",
+      "Qt6QuickControls2BasicStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2FluentWinUI3.dll": "qtdeclarative",
+      "Qt6QuickControls2FluentWinUI3StyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2Fusion.dll": "qtdeclarative",
+      "Qt6QuickControls2FusionStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2Imagine.dll": "qtdeclarative",
+      "Qt6QuickControls2ImagineStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2Impl.dll": "qtdeclarative",
+      "Qt6QuickControls2Material.dll": "qtdeclarative",
+      "Qt6QuickControls2MaterialStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2Universal.dll": "qtdeclarative",
+      "Qt6QuickControls2UniversalStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickControls2Windows.dll": "qtdeclarative",
+      "Qt6QuickControls2WindowsStyleImpl.dll": "qtdeclarative",
+      "Qt6QuickDialogs2.dll": "qtdeclarative",
+      "Qt6QuickDialogs2QuickImpl.dll": "qtdeclarative",
+      "Qt6QuickDialogs2Utils.dll": "qtdeclarative",
+      "Qt6QuickEffects.dll": "qtdeclarative",
+      "Qt6QuickLayouts.dll": "qtdeclarative",
+      "Qt6QuickNativeStyle.dll": "qtdeclarative",
+      "Qt6QuickShapes.dll": "qtdeclarative",
+      "Qt6QuickTemplates2.dll": "qtdeclarative",
+      "Qt6Svg.dll": "qtsvg",
+      "Qt6Widgets.dll": "qtbase"
+    }
+  },
+  "schema": 1,
+  "scope": "Pinned corresponding source for actual Qt modules and their build tools; not an assertion about all product dependency licenses, runtime acceptance, or permanent hosting.",
+  "scope_basis": {
+    "package_file_count": 1918,
+    "package_manifest_sha256": "1557138c990087f5e25ae7e671eb87c3c3de8bdc6841e33d59b120d69f9fca8e",
+    "qt_qa_inventory_is_not_release_scope": true,
+    "source_sha": "1f4c1bbba938cdf435c89212c75bb3160b0b1679"
+  },
+  "sdk_artifact": {
+    "artifact_id": 18194821214,
+    "bytes": 60826939,
+    "files": {
+      "CMakeCXXCompiler.cmake": {
+        "bytes": 6603,
+        "sha256": "15544101f5eb2482a70bf2e3b2778b950e770aaf52909476a0bd4015db17ffbd"
+      },
+      "CMakeCache.txt": {
+        "bytes": 95395,
+        "sha256": "828b5eac6fa8f20e984fe229c964fbdd7f6129ae713af9253bda14af45b32fc9"
+      },
+      "commands/10-configure.compiler-plan.json": {
+        "bytes": 3897,
+        "sha256": "beec9f3af4845a593d89bd828d7b163ea7342a839263ce552ddb6f133620a95c"
+      },
+      "commands/10-configure.json": {
+        "bytes": 5497,
+        "sha256": "1dd2c4dd2e847b2644a6ae347f9f3eb2b2e298cfacc3290e231f5391a5446822"
+      },
+      "commands/10-configure.stderr.log": {
+        "bytes": 105,
+        "sha256": "2be6d3775d7b3e326f001cb561a2ebc99d975a8d4687116fcb2e8b442c2fc0fc"
+      },
+      "commands/10-configure.stdout.log": {
+        "bytes": 2871,
+        "sha256": "49def717ee784efca5f0ec56a2061fc6adcc28935658ee9e418382f9c61f0ec5"
+      },
+      "commands/11-qml-build.compiler-plan.json": {
+        "bytes": 3495,
+        "sha256": "ebcabfeae8d889797ae68093e34dd9389eaac448e491d930bb555568e8ec591e"
+      },
+      "commands/11-qml-build.json": {
+        "bytes": 5496,
+        "sha256": "1242196e8f1e2377a3370b5e124a038211b69b7766fe5a23fb82cda626b070e7"
+      },
+      "commands/11-qml-build.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/11-qml-build.stdout.log": {
+        "bytes": 24303,
+        "sha256": "22e9f25aafdce4c3c161066a21bcea8ac0f18a174e8ab295e5fe3714db4048c2"
+      },
+      "commands/12-install-qml-only.json": {
+        "bytes": 1422,
+        "sha256": "ebb1135892433be3746680c469e656b3167261ea30fcac0a73dfc4e332b95f3c"
+      },
+      "commands/12-install-qml-only.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/12-install-qml-only.stdout.log": {
+        "bytes": 43308,
+        "sha256": "107e65d2550ace8ad9d375ae946c05855097419661bf57d677cddeda9a7bb855"
+      },
+      "commands/13-patched-exports.json": {
+        "bytes": 1514,
+        "sha256": "45e82c08902989cae5b7f2ed01311103a865bc1b9dd1ccef09683136d92db85f"
+      },
+      "commands/13-patched-exports.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/13-patched-exports.stdout.log": {
+        "bytes": 579291,
+        "sha256": "9e3c8b2ff88bf1f98b0ba05711bb934e49030e677107e33ec33a13432c24c63a"
+      },
+      "commands/13-stock-exports.json": {
+        "bytes": 1525,
+        "sha256": "966a617ce4e2b46810c50e772c6d1a94a25d18f1ee4096f37e995d4c9fe38613"
+      },
+      "commands/13-stock-exports.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/13-stock-exports.stdout.log": {
+        "bytes": 579303,
+        "sha256": "fd8d6da15eddd28df6602ffc379aa39605bf0fbc5ad8b32e3497f51b0ea8cb7c"
+      },
+      "commands/15-patched-dependents.json": {
+        "bytes": 1521,
+        "sha256": "558598f3b40a42dc64824a6bfbbe06e0188d3ef2bb48bce626c0535b6ef956ab"
+      },
+      "commands/15-patched-dependents.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/15-patched-dependents.stdout.log": {
+        "bytes": 701,
+        "sha256": "d0499f642b0641e74cf2eb33d17e8d5ec9e27118c76f3d5a0f09965f11cb0b36"
+      },
+      "commands/15-stock-dependents.json": {
+        "bytes": 1531,
+        "sha256": "e51a952c5c57e610fb8665f995aa1217aa059c3749ce4c8ff0389dfc2ef4f1c0"
+      },
+      "commands/15-stock-dependents.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commands/15-stock-dependents.stdout.log": {
+        "bytes": 713,
+        "sha256": "04d99667bfdb1bb4e2ef9f2e85212870c8d543580953a735181b2d30903724b6"
+      },
+      "compile_commands.json": {
+        "bytes": 11591603,
+        "sha256": "c47d1a61168a429074402b99bf5a8d804e6c83e308292b49909195f457ec81e0"
+      },
+      "config.opt": {
+        "bytes": 1229,
+        "sha256": "d9c2340ee5e75cc3df45c5a8723f5450594191fbbbec99b3f18b80eeeb311f40"
+      },
+      "config.summary": {
+        "bytes": 2289,
+        "sha256": "fdc68d4d3bd68fb8965dcaf5eec847324341c401dee1278e47833b107d9992fa"
+      },
+      "configuration-identity.json": {
+        "bytes": 10159,
+        "sha256": "8fb151501387dca3f06b073c11162118489ef44adfef5cdac7715fed6ced513f"
+      },
+      "configure-module.ps1": {
+        "bytes": 1440,
+        "sha256": "cfd0559680a59b9adee372028c87c75766622f21e30176143835178f631f62fc"
+      },
+      "corresponding-source.json": {
+        "bytes": 2691,
+        "sha256": "c4b723771b3ffd1e14fd4b9a865a740279ad8d80d026728199de6043f4b01497"
+      },
+      "derived-files.json": {
+        "bytes": 1884576,
+        "sha256": "5fe53935888dc5b0f39f2afbdcc810439406f67960e35d79308bd2abceb57532"
+      },
+      "header-alignment.json": {
+        "bytes": 244886,
+        "sha256": "ed995d8c08bbea5e033fb32fb27ac526f9da70c0f40bad4c30cd400d7456f2ba"
+      },
+      "install-qml-only.cmake": {
+        "bytes": 585,
+        "sha256": "9b2c87cdc8ab5d28edd71f9336686c640adf00b79db40cd6760c33654ae7b4fd"
+      },
+      "module-files.json": {
+        "bytes": 61027,
+        "sha256": "66966b4f66e9f4ee4eececa5a968b2d8ea46a1590ada578398a5a5683b7e750d"
+      },
+      "module-header-retention.json": {
+        "bytes": 242884,
+        "sha256": "f954da4a2bf4000834295a316adca2dedd129ad266535a072d0305706ae183e6"
+      },
+      "module-install-files.txt": {
+        "bytes": 37909,
+        "sha256": "514ac885620166987743a1d0d591b33e6e71816012e744b50a76f5586f317090"
+      },
+      "msvc-initial-cache.cmake": {
+        "bytes": 231,
+        "sha256": "d6ebe1d490bcd4efeaa970b9e3fe75944501d9658eddeda39187aa6df18d00cd"
+      },
+      "native-toolchain-files.json": {
+        "bytes": 1074508,
+        "sha256": "1d2ca01f0db1dac91a32090ee8f47cf46dfe1f037b5be5f12d1c014e5ff3cdf2"
+      },
+      "pe-interface-review.json": {
+        "bytes": 943,
+        "sha256": "c3eb860aeece60e98a0bf59ae1f4618beb42ca37fc68b73868326806cac3044a"
+      },
+      "qml-cmake-install.cmake": {
+        "bytes": 40175,
+        "sha256": "b8fc98f6a311d799ee8fbf37eb35788d192ff18749850057330dc2163b2123d6"
+      },
+      "qtdeclarative-corresponding-source.zip": {
+        "bytes": 54653389,
+        "sha256": "458820cf47bcd4ada3a1885fc4fa604931c6784cbf96bdb3199969e53897a9ac"
+      },
+      "receipt.json": {
+        "bytes": 66668,
+        "sha256": "e01f491d24ffbf6b8685cfd26355200e7c4d39d013b54ff8293ad20b1f773f6c"
+      },
+      "reproduction/tools/Build-Qt612QmlDiagnosticSdk.py": {
+        "bytes": 136557,
+        "sha256": "708dfd9386883674768f112819036446818305a69db253549871de28725168ca"
+      },
+      "reproduction/tools/Install-QtSdk.py": {
+        "bytes": 11188,
+        "sha256": "c7c6709ab67947c343a12f35bfb68771360bbc54f849e943bbadbb2c8c7e13dd"
+      },
+      "reproduction/tools/PrivateSubscriptionBudget.py": {
+        "bytes": 80864,
+        "sha256": "f8835c802d649fd597ec378e7b207da9ad7150b82bfdb7b118fe40b02028da1d"
+      },
+      "reproduction/tools/PrivateSubscriptionProcess.py": {
+        "bytes": 27233,
+        "sha256": "5a26c2230be8f70098658949085982e47d3f7f918b2444b740220971ac97740a"
+      },
+      "reproduction/tools/RunQt612GcProbe.py": {
+        "bytes": 19001,
+        "sha256": "e2e26d52067d6bb19cfa06cebd1a4203bea1d06ac4c403d2fd2cec4bb97d2acd"
+      },
+      "reproduction/tools/RunQt612RuntimeComparison.py": {
+        "bytes": 20944,
+        "sha256": "1aa5af03fb8e9b5d16679d91374439b440ee98c213ccdcda2a6642eb8b8bfeca"
+      },
+      "reproduction/tools/patches/qt612-qv4-jit-setlookup-4c1054b.diff": {
+        "bytes": 835,
+        "sha256": "ebec9ba5a71d73b1be29aa4fcd4e0d45a79f2967063e96327f70dcdceeb36d22"
+      },
+      "reproduction/tools/patches/qt612-qv4-sweep-8c92fe0.patch": {
+        "bytes": 2284,
+        "sha256": "9729ad5b706ea02def9a036bf0f32508143f69e4fcdbff386b2873326d7ca3ac"
+      },
+      "reproduction/tools/qt612-qml-patch.lock.json": {
+        "bytes": 10432,
+        "sha256": "dbbbd093ac96fbf50c3a90b161a7ad188ff364149d063e98d24f5c3d397ab2aa"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/CMakeLists.txt": {
+        "bytes": 609,
+        "sha256": "f3bee120a15168005f22ad6311b953751968ef23f4ce2e06086247d54906b7cf"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/LICENSE-GPL-3.0.txt": {
+        "bytes": 35147,
+        "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/Main.qml": {
+        "bytes": 737,
+        "sha256": "41a4da312132e55f7f9be6de91b3dde58a205637870c5e31175aeddc2335a31c"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/OwnedHelper.qml": {
+        "bytes": 498,
+        "sha256": "3c715aa5481365b77270c5433038f9a95bdcc22884b9c8667883b080a9d9beb6"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/ProbeDialog.qml": {
+        "bytes": 1526,
+        "sha256": "518dc651975532a486983a591f11d7d7b28f43c9e8788a1158e7b599187f15cc"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/jit.cpp": {
+        "bytes": 2723,
+        "sha256": "7ffd8b6c89a42cfeec624711448ae7a0c8338c1357a87538e89dcc2791fc841e"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/main.cpp": {
+        "bytes": 5005,
+        "sha256": "6047d0c6c92bc5ecd8b2e98606db28bbd85b9cc92f7140ec899210e007407200"
+      },
+      "reproduction/tools/repros/qt612-popup-gc/sweep.cpp": {
+        "bytes": 3123,
+        "sha256": "5fdb8be03d676b94c6b57f6ced5a1474b7328cef59c425fb69bfbf3d0a192848"
+      },
+      "reproduction/tools/requirements-qt-sdk.txt": {
+        "bytes": 31,
+        "sha256": "e776cf2b9612d54b7894e3428e7ea4ac20ca4efa5abcf643c1e9f4b81bcf2b6a"
+      },
+      "reproduction/tools/tests/test_qt612_diagnostic_sdk.py": {
+        "bytes": 62329,
+        "sha256": "5b38e6a84575483031af1404f2fab97d5412c98f3601c8b280caf29f42e44fe9"
+      },
+      "source-snapshot-files.json": {
+        "bytes": 7234478,
+        "sha256": "efd9b15492fd59821dc97ed96fdbc89c65c1dbf0af8887a4fcba0c8e0e2edce9"
+      },
+      "stock-Qml.json": {
+        "bytes": 538,
+        "sha256": "b801cee3cc9546b50b263ec8b7906c8137441d726ae0cbead37b6b881021214f"
+      },
+      "stock-files-before.json": {
+        "bytes": 1884420,
+        "sha256": "25118bad8d17c628ac23d686d8d5a2e87f83d54f0ef6b52a133344d2d9d9a8f8"
+      },
+      "stock-sdk-receipt.json": {
+        "bytes": 8545,
+        "sha256": "c11e5ac6ef7f02e9f77e7e17ca6b5a9162652bb8abc19b25ea7e8c4fe536a943"
+      }
+    },
+    "sha256": "718314d1646bca13a9e430c9dd7810513fadafaa1e43a3b3da4e03fdd89fd9c7",
+    "source_sha": "333b4d8a04d917ce1307a09350e41b5eae7d3481",
+    "workflow_run_id": 52635474783
+  }
+}

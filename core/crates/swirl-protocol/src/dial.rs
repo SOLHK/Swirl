@@ -10,10 +10,8 @@ use std::{
     task::Poll,
 };
 use swirl_dns::Resolver;
-use tokio::{
-    net::TcpStream,
-    time::{Duration, Instant, sleep_until, timeout_at},
-};
+use swirl_transport::TcpConnection;
+use tokio::time::{Duration, Instant, sleep_until};
 
 const ATTEMPT_DELAY: Duration = Duration::from_millis(250);
 const PENDING_LIMIT: usize = 2;
@@ -119,7 +117,7 @@ pub async fn diagnose_tcp(
             Phase::Resolution,
             resolver.resolve(&target.host, target.port),
         ),
-        TcpStream::connect,
+        swirl_transport::connect_tcp,
     )
     .await;
     if let Ok(stream) = result {
@@ -162,7 +160,7 @@ async fn diagnose_with<T, F: Future<Output = io::Result<T>>>(
         Ok(addresses) => {
             dial_addresses_observed(addresses, deadline, connect, Some(&mut report)).await
         }
-        Err("UpstreamDnsTimeout" | "DnsTimeout") => Err("UpstreamDnsTimeout"),
+        Err("UpstreamDnsTimeout" | "DnsTimeout" | "DnsBusy") => Err("UpstreamDnsTimeout"),
         // DNS has many detailed internal codes. This interface intentionally
         // emits a small fixed vocabulary, never a supplied error string.
         Err(_) => Err("DnsLookupFailed"),
@@ -197,7 +195,7 @@ pub(super) async fn connect_tcp(
     resolver: &Resolver,
     target: &Target,
     deadline: Instant,
-) -> Result<TcpStream> {
+) -> Result<TcpConnection> {
     // Resolver returns a literal unchanged, including a route-pinned address.
     // Never re-resolve the original hostname or consult another route here.
     let addresses = within(
@@ -225,10 +223,13 @@ pub async fn connect_direct_resolved(
     Ok(Box::new(connect_tcp_addresses(addresses, deadline).await?))
 }
 
-async fn connect_tcp_addresses(addresses: Vec<SocketAddr>, deadline: Instant) -> Result<TcpStream> {
+async fn connect_tcp_addresses(
+    addresses: Vec<SocketAddr>,
+    deadline: Instant,
+) -> Result<TcpConnection> {
     let stream = timing::measure(
         Phase::TcpDial,
-        dial_addresses(addresses, deadline, TcpStream::connect),
+        dial_addresses(addresses, deadline, swirl_transport::connect_tcp),
     )
     .await?;
     stream.set_nodelay(true).map_err(|_| "SocketOptions")?;
@@ -269,9 +270,10 @@ fn tcp_failure_code(error: &io::Error) -> &'static str {
         io::ErrorKind::ConnectionReset => "UpstreamConnectionReset",
         io::ErrorKind::ConnectionAborted => "UpstreamConnectionAborted",
         io::ErrorKind::TimedOut => "UpstreamTcpTimeout",
-        io::ErrorKind::NetworkUnreachable
-        | io::ErrorKind::HostUnreachable
-        | io::ErrorKind::NetworkDown => "UpstreamNetworkUnreachable",
+        io::ErrorKind::NetworkUnreachable | io::ErrorKind::NetworkDown => {
+            "UpstreamNetworkUnreachable"
+        }
+        io::ErrorKind::HostUnreachable => "UpstreamHostUnreachable",
         io::ErrorKind::PermissionDenied => "UpstreamPermissionDenied",
         _ => "UpstreamConnectFailed",
     }
@@ -306,18 +308,11 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
         }
         if attempts.len() < PENDING_LIMIT && addresses.peek().is_some() && now >= next_start {
             let address = addresses.next().ok_or("DnsEmpty")?;
-            let expires = if addresses.peek().is_some() {
-                deadline.min(now + SLOT_LIMIT)
-            } else {
-                deadline
-            };
             let ordinal = observation.start(address);
             attempts.push((
                 ordinal,
-                Box::pin(timeout_at(
-                    expires,
-                    timing::measure(Phase::TcpAttempt, connect(address)),
-                )),
+                now + SLOT_LIMIT,
+                Box::pin(timing::measure(Phase::TcpAttempt, connect(address))),
             ));
             next_start = now + ATTEMPT_DELAY;
         }
@@ -328,6 +323,13 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 failure_code.unwrap_or("UpstreamConnectFailed")
             });
         }
+        // Only evict the oldest pending socket while another address still
+        // needs its slot. The final candidates share the full dial deadline.
+        let next_slot = if attempts.len() == PENDING_LIMIT {
+            attempts[0].1
+        } else {
+            next_start
+        };
         tokio::select! {
             biased;
             _ = sleep_until(deadline) => {
@@ -335,7 +337,7 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 return Err("UpstreamTcpTimeout");
             },
             (index, result) = poll_fn(|cx| {
-                for (index, (_, attempt)) in attempts.iter_mut().enumerate() {
+                for (index, (_, _, attempt)) in attempts.iter_mut().enumerate() {
                     if let Poll::Ready(result) = attempt.as_mut().poll(cx) {
                         return Poll::Ready((index, result));
                     }
@@ -345,14 +347,14 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                 // Futures are owned here, not spawned. Returning or cancellation
                 // immediately drops all other sockets; no background dial lives
                 // past a successful TCP connection or the total deadline.
-                let (ordinal, attempt) = attempts.swap_remove(index);
+                let (ordinal, _, attempt) = attempts.remove(index);
                 drop(attempt);
                 match result {
-                    Ok(Ok(stream)) => {
+                    Ok(stream) => {
                         observation.finish(ordinal, TcpOutcome::Success);
                         return Ok(stream);
                     },
-                    Ok(Err(error)) => {
+                    Err(error) => {
                         observation.finish(ordinal, TcpOutcome::from_io(&error));
                         let code = tcp_failure_code(&error);
                         // Different addresses may fail for different reasons.
@@ -364,18 +366,20 @@ async fn dial_addresses_observed<T, F: Future<Output = io::Result<T>>>(
                             _ => "UpstreamConnectFailed",
                         });
                     },
-                    Err(_) => {
-                        observation.finish(ordinal, TcpOutcome::Timeout);
-                        timed_out = true;
-                    },
                 }
                 // A completed failure has already freed its socket slot. Do
                 // not waste a short total budget waiting for a failed attempt;
                 // the stagger applies while attempts are still pending.
                 next_start = Instant::now();
             },
-            _ = sleep_until(next_start), if attempts.len() < PENDING_LIMIT
-                && addresses.peek().is_some() => {},
+            _ = sleep_until(next_slot), if addresses.peek().is_some() => {
+                if attempts.len() == PENDING_LIMIT {
+                    let (ordinal, _, _) = attempts.remove(0);
+                    observation.finish(ordinal, TcpOutcome::Timeout);
+                    timed_out = true;
+                    next_start = Instant::now();
+                }
+            },
         }
     }
 }
@@ -445,6 +449,27 @@ mod tests {
         assert_eq!(started.elapsed(), Duration::from_millis(250));
         assert_eq!(peak.get(), 2);
         assert_eq!(active.get(), 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn slow_ipv4_retains_budget_when_ipv6_fails_and_no_more_addresses_wait() {
+        let ipv4 = address("192.0.2.1:443");
+        let ipv6 = address("[2001:db8::1]:443");
+        let started = Instant::now();
+        let result = dial_addresses(
+            vec![ipv4, ipv6],
+            started + Duration::from_secs(5),
+            |endpoint| async move {
+                if endpoint.is_ipv6() {
+                    return Err(io::ErrorKind::NetworkUnreachable.into());
+                }
+                sleep(Duration::from_millis(2500)).await;
+                Ok(endpoint)
+            },
+        )
+        .await;
+        assert_eq!(result, Ok(ipv4));
+        assert_eq!(started.elapsed(), Duration::from_millis(2500));
     }
 
     #[tokio::test(start_paused = true)]
@@ -634,7 +659,7 @@ mod tests {
                 listener.local_addr().unwrap(),
             ],
             Instant::now() + Duration::from_secs(3),
-            TcpStream::connect,
+            swirl_transport::connect_tcp,
         )
         .await
         .unwrap();
@@ -1005,6 +1030,17 @@ mod tests {
         assert_eq!(report.failure_stage, Some("dns"));
         assert!(!format!("{report:?}").contains("private-marker"));
         assert!(report.attempts.is_empty());
+
+        let (busy_report, busy_result) = diagnose_with(
+            Duration::from_secs(5),
+            Duration::from_secs(3),
+            async { Err("DnsBusy") },
+            |_| async { Ok(()) },
+        )
+        .await;
+        assert_eq!(busy_result, Err("UpstreamDnsTimeout"));
+        assert_eq!(busy_report.error_code, Some("UpstreamDnsTimeout"));
+        assert_eq!(busy_report.failure_stage, Some("dns"));
     }
 
     #[tokio::test]

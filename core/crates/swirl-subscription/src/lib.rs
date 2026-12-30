@@ -1,9 +1,13 @@
 //! Swirl IR v1. External documents remain available even if execution is rejected.
 //! No Mihomo configuration or proxy engine is an internal execution dependency.
 use serde::{Deserialize, Serialize};
+pub mod anytls;
 mod dns_tls;
+pub use anytls::AnyTls;
 pub mod hysteria2;
+pub mod snell;
 pub mod ss2022;
+pub use snell::Snell;
 pub mod tuic;
 pub mod vmess;
 pub use hysteria2::Hysteria2;
@@ -39,7 +43,11 @@ pub struct Credentials {
     pub password: String,
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+#[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tls {
     pub server_name: String,
@@ -48,6 +56,9 @@ pub struct Tls {
     /// Explicit extra trust anchor in DER/base64; never a filesystem path.
     #[serde(default)]
     pub ca_der_base64: Option<String>,
+    /// Explicit per-node outbound certificate-chain verification bypass (`skip-cert-verify`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub insecure: bool,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -76,6 +87,8 @@ pub enum Outbound {
     },
     Hysteria2(Hysteria2),
     Tuic(Tuic),
+    AnyTls(AnyTls),
+    Snell(Snell),
     Vless {
         host: String,
         port: u16,
@@ -456,6 +469,8 @@ impl Config {
                 }
                 Outbound::Hysteria2(config) => config.validate()?,
                 Outbound::Tuic(config) => config.validate()?,
+                Outbound::AnyTls(config) => config.validate()?,
+                Outbound::Snell(config) => config.validate()?,
                 Outbound::Socks4 {
                     host,
                     port,
@@ -581,8 +596,14 @@ impl Config {
                 Outbound::Trojan { tls, .. } => Some(tls),
                 Outbound::Hysteria2(config) => Some(&config.tls),
                 Outbound::Tuic(config) => Some(&config.tls),
+                Outbound::AnyTls(config) => Some(&config.tls),
                 _ => None,
             };
+            if matches!(&node.outbound, Outbound::Hysteria2(config) if config.tls.insecure)
+                || matches!(&node.outbound, Outbound::Tuic(config) if config.tls.insecure)
+            {
+                return Err("TlsParameters");
+            }
             if let Some(tls) = tls
                 && (!valid_host(&tls.server_name)
                     || tls.ca_der_base64.as_ref().is_some_and(|s| s.len() > 65536)

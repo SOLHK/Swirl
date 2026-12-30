@@ -34,8 +34,8 @@ QtObject {
     readonly property real pageArc:Theme.dp(7)
     readonly property real popupDistance:Theme.dp(18)
     readonly property real flowSpeed:0.85
-    readonly property real interactionSpring:4.2
-    readonly property real interactionDamping:0.38
+    readonly property real interactionSpring:4.6
+    readonly property real interactionDamping:0.44
     // A bounded perpendicular excursion; zero slope at either endpoint.
     function arch(t){const u=Math.max(0,Math.min(1,t));return 16*u*u*(1-u)*(1-u)}
     function popupVector(popup) {
