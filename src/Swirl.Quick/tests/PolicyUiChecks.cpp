@@ -492,7 +492,10 @@ int runPolicyUiChecks(QQuickWindow *window,EngineController *controller,const QS
     if(!check(QTest::qWaitFor([&]{return controller->apiHealthy()&&!controller->policyBusy()&&controller->systemProxy()->owned()&&controller->systemProxy()->enabled();},15000),QStringLiteral("Activity master switch starts the configured actual Rust runtime and takes isolated proxy ownership")))return finish();
     check(proxyBackend->takeoverCalls==1&&proxyBackend->lastPid==controller->processId().toLongLong()&&proxyBackend->lastPort>0,QStringLiteral("Activity takeover follows the healthy live Rust listener rather than a host proxy flag"));
     check(QTest::qWaitFor([&]{return eval("SwirlProxyWingMotion.active && SwirlProxyWingMotion.progress===1 && !SwirlProxyWingMotion.moving").toBool();},3000),QStringLiteral("Actual proxy ownership finishes the shared small-wing expansion"));
-    check(QTest::qWaitFor([&]{return activityKnotSettled(true);},6000)
+    // Ownership changes synchronously, but the status dot still animates.
+    // Keep sampling through the last frame within the existing settle budget.
+    check(QTest::qWaitFor([&]{return activityKnotSettled(true)
+        &&colorDistance(indicatorColor(),activeIndicator)<0.001;},6000)
         &&item("activityRuntimeCapsule")&&item("activityRuntimeCapsule")->property("tone").toString()=="success"
         &&item("activityRuntimeCapsule")->property("label").toString()==QStringLiteral("运行中"),
         QStringLiteral("Actual proxy ownership keeps the decoration hidden and agrees with the live Activity runtime status"));
