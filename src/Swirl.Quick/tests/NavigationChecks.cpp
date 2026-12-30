@@ -567,7 +567,9 @@ int runNavigationChecks(QQuickWindow *window,EngineController *controller,const 
    check(await([&]{return !eval("pageLoader.item.detailOpen").toBool()&&control->hasActiveFocus()&&control->property("keyboardFocus").toBool();},4000),"Activity detail Escape returns keyboard focus to the same source card: "+key);
   };
   const auto auditActivityStatusGeometry=[&]{
-   auto *card=item("activityStatusCard"),*fact=item("activityPolicyFact"),*value=item("activityPolicyFactValue"),*emblem=item("activityStatusEmblem"),*header=item("activityStatusHeader");
+   auto *card=item("activityStatusCard"),*fact=item("activityPolicyFact"),*value=item("activityPolicyFactValue"),*header=item("activityStatusHeader");
+   // item() only returns visible controls. The emblem must exist on this card but stay hidden.
+   auto *emblem=card?card->findChild<QQuickItem *>("activityStatusEmblem"):nullptr;
    QQuickItem *caption=nullptr,*arrow=nullptr;
    if(fact)for(auto *child:fact->childItems())if(child!=value&&child->property("text").toString()==fact->property("caption").toString()){caption=child;break;}
    if(header)for(auto *child:header->childItems())if(child->property("name").toString()=="chevron-right"){arrow=child;break;}
@@ -577,7 +579,7 @@ int runNavigationChecks(QQuickWindow *window,EngineController *controller,const 
    check(caption&&value&&qAbs(caption->mapToScene(QPointF(0,caption->baselineOffset())).y()-value->mapToScene(QPointF(0,value->baselineOffset())).y())*dpr<=.5
        &&caption->property("text").toString()==QStringLiteral("默认策略")&&value->property("text").toString()==eval("pageLoader.item.defaultTargetName").toString()&&!caption->property("truncated").toBool()&&!value->property("truncated").toBool(),
        "Activity default-policy caption and actual target remain complete on the same rendered baseline");
-   bool contained=card&&fact&&emblem&&header&&arrow&&!emblem->isVisible();
+   bool contained=card&&fact&&emblem&&emblem->window()==window&&header&&arrow&&!emblem->isVisible();
    if(contained){
     const auto cardBounds=QRectF(QPointF(),card->size());
     contained&=cardBounds.contains(header->mapRectToItem(card,header->boundingRect()))&&header->boundingRect().contains(arrow->mapRectToItem(header,arrow->boundingRect()));
